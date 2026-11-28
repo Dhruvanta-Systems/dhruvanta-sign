@@ -8,9 +8,8 @@ module RackMultipartCharsetGuard
   def find_encoding(enc)
     encoding = super
 
-    if encoding != Encoding::UTF_8 && encoding != Encoding::US_ASCII
-      raise Rack::Utils::InvalidParameterError, 'Unsupported multipart charset'
-    end
+    allowed = [Encoding::UTF_8, Encoding::US_ASCII].include?(encoding)
+    raise Rack::Utils::InvalidParameterError, 'Unsupported multipart charset' unless allowed
 
     encoding
   end
