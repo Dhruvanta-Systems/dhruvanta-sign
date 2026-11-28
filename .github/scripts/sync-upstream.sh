@@ -20,6 +20,12 @@ DRY_RUN="${DRY_RUN:-false}"
 ISSUE_TITLE="Upstream sync has merge conflicts"
 PR_TITLE="Sync upstream DocuSeal"
 
+# In a GitHub fork, gh defaults to the PARENT repository (gh pr create would open
+# the pull request on docusealco/docuseal). Pin every gh call to this repository.
+REPO="${GITHUB_REPOSITORY:-}"
+if [ "$DRY_RUN" != true ] && [ -z "$REPO" ]; then echo "GITHUB_REPOSITORY is required" >&2; exit 2; fi
+gh() { command gh "$@" --repo "$REPO"; }
+
 say() { printf '%s\n' "$*"; }
 run_gh() { if [ "$DRY_RUN" = true ]; then say "[dry-run] gh $*"; else gh "$@"; fi; }
 
