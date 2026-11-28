@@ -66,7 +66,6 @@ module Mcp
       }
     }.freeze
 
-    # rubocop:disable-next Metrics
     def call
       enforce_send_rate_limit!
 
