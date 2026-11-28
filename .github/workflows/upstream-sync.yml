@@ -1,0 +1,44 @@
+name: Upstream sync
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Do the merge locally and print the result; push and open nothing"
+        type: boolean
+        default: false
+
+# One run at a time so two runs never race on the review branch.
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+# Never pushes to main. Writes only the review branch, the pull request and an issue.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    name: Sync upstream DocuSeal
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          # Secret SYNC_PR_TOKEN (fine-grained token or app token limited to this
+          # repository: Contents, Pull requests, Issues read/write, plus Workflows
+          # if upstream edits workflow files). A pull request opened with the
+          # default token does not start CI, and this repository does not let
+          # Actions open pull requests at all, so without the secret the job
+          # pushes the branch and files an issue instead.
+          token: ${{ secrets.SYNC_PR_TOKEN || github.token }}
+      - name: Merge upstream and open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_PR_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: .github/scripts/sync-upstream.sh
