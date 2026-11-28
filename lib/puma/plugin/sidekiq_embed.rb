@@ -22,10 +22,10 @@ Puma::Plugin.create do
     return if ENV['LOCAL_REDIS_URL'].to_s.empty?
     return if cfg.instance_variable_get(:@options)[:workers] <= 0
 
-    cfg.on_worker_boot { start_sidekiq! }
+    cfg.before_worker_boot { start_sidekiq! }
 
-    cfg.on_worker_shutdown { @sidekiq&.stop }
-    cfg.on_refork { @sidekiq&.stop }
+    cfg.before_worker_shutdown { @sidekiq&.stop }
+    cfg.before_refork { @sidekiq&.stop }
   end
 
   def start(launcher)
