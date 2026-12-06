@@ -72,14 +72,15 @@ jobs:
           key: ${{ runner.os }}-gem-${{ hashFiles('**/Gemfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-gem-
+      - name: Snapshot lockfiles
+        run: sh .github/scripts/lockfile-guard.sh snapshot Gemfile.lock
       - name: Install gems
         run: |
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
       - name: Fail if a lockfile changed
-        run: |
-          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
+        run: sh .github/scripts/lockfile-guard.sh check Gemfile.lock
       - name: Run RuboCop
         run: bundle exec rubocop
 
@@ -100,14 +101,15 @@ jobs:
           key: ${{ runner.os }}-gem-${{ hashFiles('**/Gemfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-gem-
+      - name: Snapshot lockfiles
+        run: sh .github/scripts/lockfile-guard.sh snapshot Gemfile.lock
       - name: Install gems
         run: |
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
       - name: Fail if a lockfile changed
-        run: |
-          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
+        run: sh .github/scripts/lockfile-guard.sh check Gemfile.lock
       - name: Run Erblint
         run: bundle exec erb_lint ./app
 
@@ -132,12 +134,13 @@ jobs:
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
           restore-keys: |
             ${{ runner.os }}-yarn-
+      - name: Snapshot lockfiles
+        run: sh .github/scripts/lockfile-guard.sh snapshot yarn.lock
       - name: Install dependencies
         run: |
           yarn install
       - name: Fail if a lockfile changed
-        run: |
-          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
+        run: sh .github/scripts/lockfile-guard.sh check yarn.lock
       - name: Run eslint
         run: |
           ./node_modules/eslint/bin/eslint.js "app/javascript/**/*.js"
@@ -163,6 +166,8 @@ jobs:
           key: ${{ runner.os }}-gem-${{ hashFiles('**/Gemfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-gem-
+      - name: Snapshot lockfiles
+        run: sh .github/scripts/lockfile-guard.sh snapshot Gemfile.lock yarn.lock
       - name: Install gems
         run: |
           gem install bundler
@@ -172,9 +177,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libvips libleptonica-dev
       - name: Fail if a lockfile changed
-        run: |
-          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
-          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
+        run: sh .github/scripts/lockfile-guard.sh check Gemfile.lock yarn.lock
       - name: Run Brakeman
         run: bundle exec brakeman -q --exit-on-warn
 
@@ -229,6 +232,8 @@ jobs:
           key: ${{ runner.os }}-musl-gem-${{ hashFiles('**/Gemfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-musl-gem-
+      - name: Snapshot lockfiles
+        run: sh .github/scripts/lockfile-guard.sh snapshot Gemfile.lock yarn.lock
       - name: Install dependencies
         env:
           RAILS_ENV: test
@@ -242,9 +247,7 @@ jobs:
           cp /tmp/pdfium-linux/lib/libpdfium.so /usr/lib/libpdfium.so
           rm -rf pdfium-linux.zip /tmp/pdfium-linux
       - name: Fail if a lockfile changed
-        run: |
-          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
-          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
+        run: sh .github/scripts/lockfile-guard.sh check Gemfile.lock yarn.lock
       - name: Run
         env:
           RAILS_ENV: test
