@@ -77,6 +77,9 @@ jobs:
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
+      - name: Fail if a lockfile changed
+        run: |
+          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
       - name: Run RuboCop
         run: bundle exec rubocop
 
@@ -102,6 +105,9 @@ jobs:
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
+      - name: Fail if a lockfile changed
+        run: |
+          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
       - name: Run Erblint
         run: bundle exec erb_lint ./app
 
@@ -129,6 +135,9 @@ jobs:
       - name: Install dependencies
         run: |
           yarn install
+      - name: Fail if a lockfile changed
+        run: |
+          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
       - name: Run eslint
         run: |
           ./node_modules/eslint/bin/eslint.js "app/javascript/**/*.js"
@@ -162,6 +171,10 @@ jobs:
           yarn install
           sudo apt-get update
           sudo apt-get install -y libvips libleptonica-dev
+      - name: Fail if a lockfile changed
+        run: |
+          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
+          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
       - name: Run Brakeman
         run: bundle exec brakeman -q --exit-on-warn
 
@@ -228,6 +241,10 @@ jobs:
           unzip -q pdfium-linux.zip -d /tmp/pdfium-linux
           cp /tmp/pdfium-linux/lib/libpdfium.so /usr/lib/libpdfium.so
           rm -rf pdfium-linux.zip /tmp/pdfium-linux
+      - name: Fail if a lockfile changed
+        run: |
+          git --no-pager diff --exit-code -- Gemfile.lock || { echo "Gemfile.lock is not what the install wrote; commit the updated file"; exit 1; }
+          git --no-pager diff --exit-code -- yarn.lock || { echo "yarn.lock is not what the install wrote; commit the updated file"; exit 1; }
       - name: Run
         env:
           RAILS_ENV: test
