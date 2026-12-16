@@ -56,4 +56,31 @@ describe 'Hosted mode routes' do
       expect(Accounts.can_send_emails?(create(:account))).to be(true)
     end
   end
+
+  context 'with SIGN_DISABLE_ACCOUNT_INFRA_SETTINGS=true (operator-managed infra before HOSTED_MODE)' do
+    around { |example| with_routes_for('SIGN_DISABLE_ACCOUNT_INFRA_SETTINGS' => 'true') { example.run } }
+
+    it 'hides per-account SMTP, storage, and SMS settings routes while keeping other settings routable' do
+      expect(routable?(:get, '/settings/email')).to be(false)
+      expect(routable?(:post, '/settings/email')).to be(false)
+      expect(routable?(:delete, '/settings/email/1')).to be(false)
+      expect(routable?(:get, '/settings/storage')).to be(false)
+      expect(routable?(:get, '/settings/sms')).to be(false)
+      expect(routable?(:get, '/settings/profile')).to be(true)
+      expect(routable?(:get, '/settings/notifications')).to be(true)
+      expect(routable?(:get, '/settings/subscriptions')).to be(true)
+    end
+
+    it 'omits /settings/email, /settings/storage, and /settings/sms links from settings nav' do
+      user = create(:user)
+      sign_in(user)
+
+      get settings_profile_index_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include('/settings/email')
+      expect(response.body).not_to include('/settings/sms')
+      expect(response.body).not_to include('/settings/storage')
+    end
+  end
 end

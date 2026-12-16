@@ -229,16 +229,16 @@ Rails.application.routes.draw do
   scope '/settings', as: :settings do
     unless Docuseal.multitenant?
       # Hosted mode: storage, SMS and SMTP are the operator's (ports), not the account's.
-      resources :storage, only: %i[index create], controller: 'storage_settings' unless Extensions.hosted?
+      resources :storage, only: %i[index create], controller: 'storage_settings' unless Extensions.operator_managed_infra?
       resources :search_entries_reindex, only: %i[create]
-      resources :sms, only: %i[index create], controller: 'sms_settings' unless Extensions.hosted?
+      resources :sms, only: %i[index create], controller: 'sms_settings' unless Extensions.operator_managed_infra?
       resources :mcp, only: %i[index new create destroy], controller: 'mcp_settings'
     end
     if Docuseal.demo? || !Docuseal.multitenant?
       resources :api, only: %i[index create], controller: 'api_settings'
       resource :reveal_access_token, only: %i[show create], controller: 'reveal_access_token'
     end
-    resources :email, only: %i[index create destroy], controller: 'email_smtp_settings' unless Extensions.hosted?
+    resources :email, only: %i[index create destroy], controller: 'email_smtp_settings' unless Extensions.operator_managed_infra?
     resources :sso, only: %i[index create], controller: 'sso_settings'
     resources :notifications, only: %i[index create], controller: 'notifications_settings'
     resource :esign, only: %i[show create new update destroy], controller: 'esign_settings'

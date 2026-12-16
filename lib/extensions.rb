@@ -110,6 +110,12 @@ module Extensions
       ENV['HOSTED_MODE'].to_s.strip.casecmp?('true')
     end
 
+    # Operator-managed SMTP, object storage, and SMS: hides per-account infra
+    # settings routes and sidebar links even before full HOSTED_MODE is enabled.
+    def operator_managed_infra?
+      hosted? || ENV['SIGN_DISABLE_ACCOUNT_INFRA_SETTINGS'].to_s.strip.casecmp?('true')
+    end
+
     def external_auth?
       ENV['AUTH_MODE'].to_s.strip.casecmp?('external')
     end
