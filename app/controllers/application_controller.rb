@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
   check_authorization unless: :devise_controller?
 
   around_action :with_locale
+  before_action :sync_active_storage_url_options
   before_action :sign_in_for_demo, if: -> { Docuseal.demo? }
   before_action :maybe_redirect_to_setup, unless: :signed_in?
   before_action :authenticate_user!, unless: :devise_controller?
@@ -87,6 +88,15 @@ class ApplicationController < ActionController::Base
 
   def turbo_infinite_scroll?
     request.headers['HTTP_X_TURBO_INFINITE_SCROLL'].present?
+  end
+
+  def sync_active_storage_url_options
+    return if Rails.env.test?
+
+    opts = Docuseal.default_url_options
+    return if opts[:host].blank? || opts[:host] == 'localhost'
+
+    ActiveStorage::Current.url_options = opts
   end
 
   def turbo_native_app?

@@ -13,6 +13,7 @@ module Api
 
     wrap_parameters false
 
+    before_action :sync_active_storage_url_options
     before_action :authenticate_user!
     check_authorization
 
@@ -46,7 +47,22 @@ module Api
       end
     end
 
+    def default_url_options
+      return {} if Rails.env.test?
+
+      Docuseal.default_url_options
+    end
+
     private
+
+    def sync_active_storage_url_options
+      return if Rails.env.test?
+
+      opts = Docuseal.default_url_options
+      return if opts[:host].blank? || opts[:host] == 'localhost'
+
+      ActiveStorage::Current.url_options = opts
+    end
 
     def access_denied_error_message(error)
       return 'Not authorized' if request.headers['X-Auth-Token'].blank?

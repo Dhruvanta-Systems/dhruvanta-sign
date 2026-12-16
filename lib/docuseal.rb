@@ -9,7 +9,11 @@ module Docuseal
   DISPLAY_SHORT_NAME = 'Dhruvanta Sign'
   DISPLAY_DESCRIPTION =
     'Dhruvanta Sign is a document signing app powered by DocuSeal for open-source document signing workflows.'
-  DEFAULT_APP_URL = ENV.fetch('APP_URL', 'http://localhost:3000')
+  HOST = ENV.fetch('HOST', 'localhost')
+  DEFAULT_PROTOCOL = ENV['FORCE_SSL'].present? && ENV['FORCE_SSL'] != 'false' ? 'https' : 'http'
+  DEFAULT_APP_URL = ENV.fetch('APP_URL') do
+    HOST == 'localhost' ? 'http://localhost:3000' : "#{DEFAULT_PROTOCOL}://#{HOST}"
+  end
   # AGPL-3.0 section 13: link to the Corresponding Source of this modified version.
   SOURCE_CODE_URL = ENV['SOURCE_CODE_URL'].to_s.strip.presence || 'https://github.com/Dhruvanta-Systems/dhruvanta-sign'
   GITHUB_URL = 'https://github.com/docusealco/docuseal'
@@ -20,7 +24,6 @@ module Docuseal
   APP_STORE_URL = 'https://apps.apple.com/us/app/docuseal-e-signature/id6823564236'
   GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.docuseal.app'
   SUPPORT_EMAIL = 'support@docuseal.com'
-  HOST = ENV.fetch('HOST', 'localhost')
   AATL_CERT_NAME = 'docuseal_aatl'
   CONSOLE_URL = if Rails.env.development?
                   'http://console.localhost.io:3001'
@@ -115,11 +118,41 @@ module Docuseal
     return DEFAULT_URL_OPTIONS if multitenant?
 
     @default_url_options ||= begin
-      value = EncryptedConfig.find_by(key: EncryptedConfig::APP_URL_KEY)&.value if ENV['APP_URL'].blank?
-      value ||= DEFAULT_APP_URL
+      value = ENV['APP_URL'].presence
+      value ||= find_app_url_config
+      value ||= host_default_app_url
       url = Addressable::URI.parse(value)
-      { host: url.host, port: url.port, protocol: url.scheme }
+      { host: url.host, port: url.port, protocol: url.scheme }.compact
     end
+  end
+
+  def host_default_app_url
+    host = ENV['HOST'].to_s.strip
+    return DEFAULT_APP_URL if host.blank? || host == 'localhost'
+
+    proto = ENV['FORCE_SSL'].present? && ENV['FORCE_SSL'] != 'false' ? 'https' : 'http'
+    "#{proto}://#{host}"
+  end
+
+  def find_app_url_config
+    return unless defined?(EncryptedConfig)
+
+    EncryptedConfig.find_by(key: EncryptedConfig::APP_URL_KEY)&.value
+  rescue ActiveRecord::ConnectionNotEstablished, ActiveRecord::NoDatabaseError, ActiveRecord::StatementInvalid
+    nil
+  end
+
+  def apply_default_url_options!
+    return if Rails.env.test?
+
+    opts = default_url_options
+    return if opts[:host].blank?
+
+    Rails.application.routes.default_url_options = opts
+    ActionController::Base.default_url_options = opts
+    ActionController::API.default_url_options = opts
+    ActionMailer::Base.default_url_options = opts
+    ActiveStorage::Current.url_options = opts if defined?(ActiveStorage::Current)
   end
 
   def product_name
@@ -144,5 +177,6 @@ module Docuseal
 
   def refresh_default_url_options!
     @default_url_options = nil
+    apply_default_url_options!
   end
 end
