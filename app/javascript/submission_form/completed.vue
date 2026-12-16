@@ -123,6 +123,7 @@
 import { IconCircleCheck, IconBrandGithub, IconMail, IconDownload, IconInnerShadowTop, IconLogin } from '@tabler/icons-vue'
 import MarkdownContent from './markdown_content'
 import { sanitizeUrl } from '@braintree/sanitize-url'
+import { downloadUrlAsFile, fetchVerifiedBlob, triggerBlobDownload } from '../utils/download_blob'
 
 export default {
   name: 'FormCompleted',
@@ -279,50 +280,31 @@ export default {
     },
     downloadUrls (urls) {
       const fileRequests = urls.map((url) => {
-        return () => {
-          return fetch(url).then(async (resp) => {
-            const blobUrl = URL.createObjectURL(await resp.blob())
-            const link = document.createElement('a')
-
-            link.href = blobUrl
-            link.setAttribute('download', decodeURI(url.split('/').pop()))
-
-            link.click()
-
-            URL.revokeObjectURL(blobUrl)
-          })
-        }
+        return () => downloadUrlAsFile(url)
       })
 
       fileRequests.reduce(
         (prevPromise, request) => prevPromise.then(() => request()),
         Promise.resolve()
-      ).finally(() => {
+      ).catch(() => {
+        alert(this.t('failed_to_download_files'))
+      }).finally(() => {
         this.isDownloading = false
       })
     },
     downloadSafariIos (urls) {
       const fileRequests = urls.map((url) => {
-        return fetch(url).then(async (resp) => {
-          const blob = await resp.blob()
-          const blobUrl = URL.createObjectURL(blob.slice(0, blob.size, 'application/octet-stream'))
-          const link = document.createElement('a')
-
-          link.href = blobUrl
-          link.setAttribute('download', decodeURI(url.split('/').pop()))
-
-          return link
-        })
+        return fetchVerifiedBlob(url, { forceOctetStream: true })
       })
 
-      Promise.all(fileRequests).then((links) => {
-        links.forEach((link, index) => {
+      Promise.all(fileRequests).then((files) => {
+        files.forEach(({ blob, filename }, index) => {
           setTimeout(() => {
-            link.click()
-
-            URL.revokeObjectURL(link.href)
+            triggerBlobDownload(blob, filename)
           }, index * 50)
         })
+      }).catch(() => {
+        alert(this.t('failed_to_download_files'))
       }).finally(() => {
         this.isDownloading = false
       })

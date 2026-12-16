@@ -1,4 +1,5 @@
 import { target, targetable } from '@github/catalyst/lib/targetable'
+import { downloadUrlAsFile, fetchVerifiedBlob, triggerBlobDownload } from '../utils/download_blob'
 
 export default targetable(class extends HTMLElement {
   static [target.static] = ['defaultButton', 'loadingButton']
@@ -52,51 +53,32 @@ export default targetable(class extends HTMLElement {
 
   downloadUrls (urls) {
     const fileRequests = urls.map((url) => {
-      return () => {
-        return fetch(url).then(async (resp) => {
-          const blobUrl = URL.createObjectURL(await resp.blob())
-          const link = document.createElement('a')
-
-          link.href = blobUrl
-          link.setAttribute('download', decodeURI(url.split('/').pop()))
-
-          link.click()
-
-          URL.revokeObjectURL(blobUrl)
-        })
-      }
+      return () => downloadUrlAsFile(url)
     })
 
     fileRequests.reduce(
       (prevPromise, request) => prevPromise.then(() => request()),
       Promise.resolve()
-    ).finally(() => {
+    ).catch((err) => {
+      alert(err?.message || 'Failed to download files')
+    }).finally(() => {
       this.toggleState()
     })
   }
 
   downloadSafariIos (urls) {
     const fileRequests = urls.map((url) => {
-      return fetch(url).then(async (resp) => {
-        const blob = await resp.blob()
-        const blobUrl = URL.createObjectURL(blob.slice(0, blob.size, 'application/octet-stream'))
-        const link = document.createElement('a')
-
-        link.href = blobUrl
-        link.setAttribute('download', decodeURI(url.split('/').pop()))
-
-        return link
-      })
+      return fetchVerifiedBlob(url, { forceOctetStream: true })
     })
 
-    Promise.all(fileRequests).then((links) => {
-      links.forEach((link, index) => {
+    Promise.all(fileRequests).then((files) => {
+      files.forEach(({ blob, filename }, index) => {
         setTimeout(() => {
-          link.click()
-
-          URL.revokeObjectURL(link.href)
+          triggerBlobDownload(blob, filename)
         }, index * 50)
       })
+    }).catch((err) => {
+      alert(err?.message || 'Failed to download files')
     }).finally(() => {
       this.toggleState()
     })
