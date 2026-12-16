@@ -33,7 +33,7 @@ DocuSeal is an open source platform that provides secure and efficient digital d
 [![Demo](https://github.com/user-attachments/assets/8344a341-96cf-4df3-aaae-5458a21a65b3)](https://demo.docuseal.tech)
 
 > **This is a modified fork of [DocuSeal](https://github.com/docusealco/docuseal), not the original.**
-> It is maintained by Dhruvanta Sign maintainers under the name *Dhruvanta Sign*, and is licensed under
+> It is maintained by the Sign maintainers under the name *Dhruvanta Sign, powered by DocuSeal*, and is licensed under
 > AGPL-3.0 with upstream's Section 7(b) additional terms (original DocuSeal attribution must stay visible in
 > the user interface). It is not affiliated with or endorsed by DocuSeal LLC. The complete source of this
 > version is this repository (also linked as "Source code" in the application footer and signer pages;
@@ -45,7 +45,7 @@ Based on upstream `master` at commit `a628dd30`. Added or changed here:
 
 | Area | Change |
 | --- | --- |
-| Branding | Product shown as "Dhruvanta Sign"; DocuSeal attribution and a source-code link kept on signer pages and the admin footer |
+| Branding | Product shown as "Dhruvanta Sign, powered by DocuSeal"; DocuSeal attribution and a source-code link kept on signer pages and the admin footer |
 | Approvals and access | Approval chains |
 | Sending | Bulk send; submitter reminders; document expiry warnings; embed form |
 | Signing | Voice consent, video KYC, geolocation capture, identity verification |
@@ -125,8 +125,7 @@ Unless otherwise noted, files originating from upstream are © 2023-2026 DocuSea
 
 ### Trademarks
 
-The names "Dhruvanta Sign" and "Dhruvanta" and the Dhruvanta logo are trademarks of their owners and are
-not licensed under the AGPL. The AGPL grants rights to the source code only. Do not use these names or
+The name "Dhruvanta Sign" and its logo are not licensed under the AGPL. The AGPL grants rights to the source code only. Do not use the name or
 the logo for a modified version in a way that suggests it is the original. DocuSeal's own names and marks
 belong to DocuSeal LLC.
 
