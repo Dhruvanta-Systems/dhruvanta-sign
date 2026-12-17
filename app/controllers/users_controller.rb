@@ -126,6 +126,8 @@ class UsersController < ApplicationController
   def user_params
     if params.key?(:user)
       permitted_params = %i[email first_name last_name password archived_at otp_required_for_login]
+      # With external sign-in the email address only follows the identity provider.
+      permitted_params.delete(:email) if Extensions.external_auth?
 
       permitted_params << :role if role_valid?(params.dig(:user, :role))
 
