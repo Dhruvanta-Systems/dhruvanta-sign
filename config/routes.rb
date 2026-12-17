@@ -96,8 +96,17 @@ Rails.application.routes.draw do
       resource :send_reset_password, only: %i[update], controller: 'users_send_reset_password'
     end
   end
-  # Teammates join by invitation (matched by verified email at sign-in).
+  # Teammates are invited by email and join when they accept after signing in.
   resources :account_invitations, only: %i[new create destroy] if external_auth
+
+  if external_auth
+    resources :pending_invitations, only: %i[index] do
+      member do
+        post :accept
+        post :decline
+      end
+    end
+  end
   resource :user_signature, only: %i[edit update destroy]
   resource :user_initials, only: %i[edit update destroy]
   resources :submissions_archived, only: %i[index], path: 'submissions/archived'
