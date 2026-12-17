@@ -34,7 +34,11 @@ class ProfileController < ApplicationController
   private
 
   def contact_params
-    params.require(:user).permit(:first_name, :last_name, :email)
+    # With external sign-in the email address only follows the identity provider.
+    permitted = %i[first_name last_name]
+    permitted << :email unless Extensions.external_auth?
+
+    params.require(:user).permit(permitted)
   end
 
   def password_params
