@@ -18,6 +18,7 @@ module OidcSignIn
   # `identity` is what identity_from returned. Call reset_session first.
   def start_oidc_session(user, identity)
     sign_in(user)
+    user.forget_me! # no remember-me cookie, and any issued before is void
 
     registry, token = OidcSession.open!(user:, issuer: Oidc::Config.issuer, sub: identity['sub'].to_s, sid: identity['sid'],
                                         auth_time: identity['auth_time'], acr: identity['acr'], amr: identity['amr'])

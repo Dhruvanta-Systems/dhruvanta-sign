@@ -113,8 +113,10 @@ class User < ApplicationRecord
     super && !archived_at? && !account.archived_at?
   end
 
+  # With external sign-in no long-lived local cookie is issued: the provider's session
+  # (see OidcSession) is the only session.
   def remember_me
-    true
+    !Extensions.external_auth?
   end
 
   # The identity provider subjects of the people who operate this installation (not
