@@ -34,7 +34,7 @@ class McpToken < ApplicationRecord
 
   # A token that predates expiry (no date yet) is given one the first time it is used.
   def stamp_expiry!
-    update!(expires_at: AccessToken.ttl.from_now) if expires_at.nil?
+    update_column(:expires_at, AccessToken.ttl.from_now) if expires_at.nil?
   end
 
   scope :active, -> { where(archived_at: nil) }

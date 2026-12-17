@@ -51,7 +51,7 @@ class AccessToken < ApplicationRecord
 
   # A token that predates expiry (no date yet) is given one the first time it is used.
   def stamp_expiry!
-    update!(expires_at: self.class.ttl.from_now) if expires_at.nil?
+    update_column(:expires_at, self.class.ttl.from_now) if expires_at.nil?
   end
 
   private
