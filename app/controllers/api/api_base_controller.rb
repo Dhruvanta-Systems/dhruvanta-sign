@@ -140,7 +140,7 @@ module Api
     def token_expired?
       header = request.headers['X-Auth-Token']
 
-      header.present? && AccessToken.where(sha256: Digest::SHA256.hexdigest(header), expires_at: ..Time.current).exists?
+      header.present? && AccessToken.exists?(sha256: Digest::SHA256.hexdigest(header), expires_at: ..Time.current)
     end
 
     def current_user
@@ -149,9 +149,9 @@ module Api
       @current_user ||= begin
         sha256 = Digest::SHA256.hexdigest(request.headers['X-Auth-Token'])
 
-        User.joins(:access_token).merge(AccessToken.unexpired).active.find_by(access_token: { sha256: })&.tap do |user|
-          user.access_token.stamp_expiry!
-        end
+        token = AccessToken.unexpired.find_by(sha256:)
+
+        User.active.find_by(id: token.user_id).tap { token.stamp_expiry! } if token
       end
     end
 

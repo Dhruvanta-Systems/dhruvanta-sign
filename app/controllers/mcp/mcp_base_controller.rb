@@ -76,8 +76,8 @@ module Mcp
     def token_expired?
       token = request.headers['Authorization'].to_s[/\ABearer\s+(.+)\z/, 1]
 
-      token.present? && McpToken.where(sha256: Digest::SHA256.hexdigest(token), archived_at: nil,
-                                       expires_at: ..Time.current).exists?
+      token.present? && McpToken.exists?(sha256: Digest::SHA256.hexdigest(token), archived_at: nil,
+                                         expires_at: ..Time.current)
     end
 
     def verify_mcp_enabled!
@@ -101,9 +101,9 @@ module Mcp
 
       sha256 = Digest::SHA256.hexdigest(token)
 
-      User.joins(:mcp_tokens).merge(McpToken.unexpired).active.find_by(mcp_tokens: { sha256:, archived_at: nil })&.tap do |user|
-        user.mcp_tokens.find_by(sha256:)&.stamp_expiry!
-      end
+      mcp_token = McpToken.unexpired.find_by(sha256:, archived_at: nil)
+
+      User.active.find_by(id: mcp_token.user_id).tap { mcp_token.stamp_expiry! } if mcp_token
     end
   end
 end
