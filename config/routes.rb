@@ -3,7 +3,12 @@
 Rails.application.routes.draw do
   mount LetterOpenerWeb::Engine, at: '/letter_opener' if Rails.env.development?
 
-  if !Docuseal.multitenant? && defined?(Sidekiq::Web)
+  # The job console shows every account's jobs, so it is for the operator only: it is
+  # mounted only when JOBS_CONSOLE_OPERATOR_SUBJECTS lists operators (comma separated
+  # identity provider subjects), and never because of a user's role in an account.
+  jobs_console = Rails.env.development? || ENV['JOBS_CONSOLE_OPERATOR_SUBJECTS'].to_s.strip.present?
+
+  if !Docuseal.multitenant? && defined?(Sidekiq::Web) && jobs_console
     authenticated :user, ->(u) { u.sidekiq? } do
       mount Sidekiq::Web => '/jobs'
     end
