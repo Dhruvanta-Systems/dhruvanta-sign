@@ -135,14 +135,6 @@ class OidcController < ApplicationController
     Oidc::Config.post_logout_redirect_uri
   end
 
-  # Only a path on this app: never an address that could send a person elsewhere.
-  def safe_return_to(value)
-    path = value.to_s
-    return root_path unless path.start_with?('/') && !path.start_with?('//') && path.exclude?('\\') && path.exclude?("\n")
-
-    path
-  end
-
   def render_failure(error)
     Rails.logger.warn("Oidc sign-in refused: #{error.code}")
 
