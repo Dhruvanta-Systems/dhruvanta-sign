@@ -14,7 +14,8 @@ module Api
     wrap_parameters false
 
     before_action :sync_active_storage_url_options
-    before_action :enforce_oidc_session, if: -> { Extensions.external_auth? }
+    before_action :authenticate_service_client!, if: :service_jwt_request?
+    before_action :enforce_oidc_session, if: -> { Extensions.external_auth? && !service_jwt_request? }
     before_action :authenticate_user!
     check_authorization
 
@@ -124,11 +125,65 @@ module Api
       render json: { error: 'Not authenticated' }, status: :unauthorized
     end
 
+    # Another service calling with a bearer JWT (see ServiceAuth::ApiClients). Only when
+    # the feature is configured and no X-Auth-Token is sent; such a request never
+    # uses the browser cookie.
+    def service_jwt_request?
+      request.headers['X-Auth-Token'].blank? && request.headers['Authorization'].to_s.start_with?('Bearer ') &&
+        ServiceAuth::ApiClients.enabled?
+    end
+
+    # 401: no usable token (bad signature, expired, wrong audience or issuer).
+    # 403: a valid token that may not do this (missing scope, unmapped, inactive or admin user).
+    def authenticate_service_client!
+      scope = service_scope
+      return render_service_error(:forbidden) if scope.nil?
+
+      verified = ServiceAuth::ServiceClientJwtVerifier.new(
+        required_scope: scope, expected_issuer: ServiceAuth::ApiClients.issuer, require_account: false
+      ).verify(request.headers['Authorization'].to_s.sub(/\ABearer\s+/, ''))
+
+      @service_user = ServiceAuth::ApiClients.user_for(verified.subject)
+      @service_subject = verified.subject
+      @current_user = @service_user
+
+      render_service_error(:forbidden) unless @service_user
+    rescue ServiceAuth::ServiceClientJwtVerifier::VerificationError => e
+      status = e.code == 'service-token-wrong-aud' ? :unauthorized : e.http_status
+
+      render_service_error(status)
+    end
+
+    # Deleting or archiving a submission needs its own scope, never implied by the others.
+    def service_scope
+      if request.delete? && controller_path == 'api/submissions' && action_name == 'destroy'
+        ServiceAuth::ApiClients.delete_scope
+      else
+        ServiceAuth::ApiClients.scope_for(request.request_method)
+      end
+    end
+
+    # One structured line, written after the action succeeded, for an action taken by a
+    # service identity. It names the identity and the acting user and holds no personal data.
+    def audit_service_action(event, **data)
+      Rails.logger.info(
+        ServiceAuth::LogSafe.line(event:, at: Time.current.utc.iso8601, service_subject: @service_subject,
+                                  user_id: current_user.id, account_id: current_user.account_id, **data)
+      )
+    end
+
+    def render_service_error(status)
+      message = { unauthorized: 'Not authenticated', forbidden: 'Forbidden' }.fetch(status, 'Service unavailable')
+
+      render json: { error: message }, status:
+    end
+
     def authenticate_user!
       render json: { error: 'Not authenticated' }, status: :unauthorized unless current_user
     end
 
     def current_user
+      return @service_user if service_jwt_request?
       return super if request.headers['X-Auth-Token'].blank?
 
       @current_user ||= begin

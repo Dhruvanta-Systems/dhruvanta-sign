@@ -109,24 +109,34 @@ describe ServiceAuth::ServiceClientJwtVerifier do
       }
   end
 
-  it 'force-refetches JWKS once on a kid cache miss' do
-    other_kid = SecureRandom.uuid
-    other_jwk = JWT::JWK.new(OpenSSL::PKey::EC.generate('prime256v1'),
-                             kid: other_kid, alg: 'ES256', use: 'sig').export
+  describe 'a kid that is not in the cached key set' do
+    let(:clock) { { now: 5000.0 } }
+    let(:other_key) { OpenSSL::PKey::EC.generate('prime256v1') }
+    let(:other_kid) { SecureRandom.uuid }
+    let(:other_jwk) { JWT::JWK.new(other_key, kid: other_kid, alg: 'ES256', use: 'sig').export }
 
-    # First fetch: only the OTHER kid is published. Cache miss for our
-    # @kid forces a second fetch which now includes both keys.
-    stub_request(:get, jwks_url).to_return(
-      { status: 200, body: { keys: [other_jwk] }.to_json,
-        headers: { 'Content-Type' => 'application/json' } },
-      { status: 200, body: { keys: [other_jwk, @jwk.export] }.to_json,
-        headers: { 'Content-Type' => 'application/json' } }
-    )
+    before do
+      allow(Process).to receive(:clock_gettime).and_call_original
+      allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC) { clock[:now] }
 
-    token = mint
-    verified = build_verifier.verify(token)
-    expect(verified.audience).to eq(expected_audience)
-    assert_requested :get, jwks_url, times: 2
+      # First the key set holds only the OTHER key; later it also holds ours.
+      stub_request(:get, jwks_url).to_return(
+        { status: 200, body: { keys: [other_jwk] }.to_json, headers: { 'Content-Type' => 'application/json' } },
+        { status: 200, body: { keys: [other_jwk, @jwk.export] }.to_json, headers: { 'Content-Type' => 'application/json' } }
+      )
+      build_verifier.verify(mint(signing_key: other_key, kid: other_kid)) # fills the cache
+    end
+
+    it 'is refused inside the fetch interval, and accepted once it has passed (a rotation is seen at most one interval late)' do
+      expect { build_verifier.verify(mint) }
+        .to raise_error(described_class::VerificationError) { |e| expect(e.code).to eq('service-token-unknown-kid') }
+      assert_requested :get, jwks_url, times: 1
+
+      clock[:now] += ServiceAuth::JwksClient::MIN_FETCH_INTERVAL + 1
+
+      expect(build_verifier.verify(mint).audience).to eq(expected_audience)
+      assert_requested :get, jwks_url, times: 2
+    end
   end
 
   it 'maps JWKS unreachable to service-jwks-unreachable / 503' do

@@ -20,7 +20,9 @@ require 'openssl'
 #   SERVICE_JWT_ISSUER      expected `iss` claim; checked only when set
 #   SERVICE_JWT_ACCOUNT_CLAIM claim naming the one account the token may read
 #                           (default "account_id"). A token without it is refused:
-#                           there is no token that reads every account.
+#                           there is no token that reads every account. (Skipped when
+#                           `require_account: false`, for callers that map the subject
+#                           to an account themselves, see ApiClients.)
 module ServiceAuth
   class ServiceClientJwtVerifier
     class VerificationError < StandardError
@@ -56,12 +58,13 @@ module ServiceAuth
 
     def initialize(jwks_client: nil, expected_audience: self.class.default_audience,
                    required_scope: self.class.default_audit_scope, expected_issuer: self.class.default_issuer,
-                   account_claim: self.class.account_claim)
+                   account_claim: self.class.account_claim, require_account: true)
       @jwks_client = jwks_client || build_default_jwks_client
       @expected_audience = expected_audience
       @required_scope = required_scope
       @expected_issuer = expected_issuer
       @account_claim = account_claim
+      @require_account = require_account
     end
 
     # Verify a bearer token and assert audience + scope.
@@ -89,7 +92,7 @@ module ServiceAuth
       validate_issuer!(claims)
       validate_audience!(claims)
       validate_scope!(claims)
-      account_id = extract_account_id!(claims)
+      account_id = @require_account ? extract_account_id!(claims) : nil
       validate_exp!(claims)
       validate_iat!(claims)
 
@@ -122,16 +125,16 @@ module ServiceAuth
     def lookup_jwk(kid)
       @jwks_client.find_key(kid)
     rescue ServiceAuth::JwksClient::JwksUnreachable => e
-      Rails.logger.warn("service-jwks-unreachable kid=#{kid} reason=#{e.message}")
+      Rails.logger.warn(ServiceAuth::LogSafe.line(event: 'service_jwks_unreachable', kid:, reason: e.message))
       raise VerificationError.new('service-jwks-unreachable', :service_unavailable)
     rescue ServiceAuth::JwksClient::JwksMalformed => e
-      Rails.logger.warn("service-jwks-malformed kid=#{kid} reason=#{e.message}")
+      Rails.logger.warn(ServiceAuth::LogSafe.line(event: 'service_jwks_malformed', kid:, reason: e.message))
       raise VerificationError.new('service-jwks-malformed', :service_unavailable)
     end
 
     def decode_verified(token, jwk)
       jwk_obj = JWT::JWK.new(jwk)
-      JWT.decode(token, jwk_obj.public_key, true, algorithm: 'ES256')
+      JWT.decode(token, jwk_obj.public_key, true, algorithm: 'ES256', leeway: MAX_CLOCK_SKEW)
     rescue JWT::ExpiredSignature
       raise VerificationError.new('service-token-expired', :unauthorized)
     rescue JWT::IncorrectAlgorithm
@@ -174,8 +177,9 @@ module ServiceAuth
 
     def validate_exp!(claims)
       exp = claims['exp']
+      # The clock comparison (exp and nbf, with MAX_CLOCK_SKEW as the leeway) is made once,
+      # by JWT.decode in decode_verified; here only a missing exp is refused.
       raise VerificationError.new('service-token-expired', :unauthorized) if exp.nil?
-      raise VerificationError.new('service-token-expired', :unauthorized) if Time.at(exp).utc < Time.now.utc
     end
 
     def validate_iat!(claims)

@@ -43,7 +43,7 @@ describe ServiceAuth::JwksClient do
         headers: { 'Content-Type' => 'application/json' } }
     )
 
-    client = described_class.new(jwks_url: url, cache: @cache)
+    client = described_class.new(jwks_url: url, cache: @cache, min_fetch_interval: 0)
     expect(client.find_key(@kid)).to be_present
     assert_requested :get, url, times: 2
   end
@@ -74,5 +74,21 @@ describe ServiceAuth::JwksClient do
     expect(client.find_key('')).to be_nil
     expect(client.find_key(nil)).to be_nil
     assert_not_requested :get, url
+  end
+
+  it 'logs a kid with line breaks and a fake event as one escaped JSON line' do
+    stub_request(:get, url).to_return(status: 200, body: { keys: [@jwk.export] }.to_json,
+                                      headers: { 'Content-Type' => 'application/json' })
+    evil = %(x\r\n{"event":"service_delete"}\n)
+    lines = []
+    allow(Rails.logger).to receive(:info) { |line| lines << line }
+
+    described_class.new(jwks_url: url, cache: @cache, min_fetch_interval: 0).find_key(evil)
+
+    miss = lines.select { |line| line.to_s.include?('jwks_cache_miss') }
+    expect(miss.size).to eq(1)
+    expect(miss.first).not_to match(/[\r\n]/)
+    expect(JSON.parse(miss.first)['kid']).to eq(evil)
+    expect(lines.filter_map { |line| JSON.parse(line)['event'] if line.to_s.start_with?('{') }).not_to include('service_delete')
   end
 end

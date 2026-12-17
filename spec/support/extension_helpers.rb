@@ -32,6 +32,7 @@ RSpec.configure do |config|
   config.before do
     Extensions.reset!
     RateLimit::STORE.clear
+    ServiceAuth::JwksClient.reset_fetch_floor!
   end
 
   config.after do

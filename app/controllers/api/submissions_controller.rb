@@ -7,7 +7,14 @@ module Api
     TEMPLATE_COLUMNS = %i[id name external_id created_at updated_at folder_id submitters].freeze
 
     load_and_authorize_resource :template, only: :create
-    load_and_authorize_resource :submission, only: %i[show index update destroy]
+    load_and_authorize_resource :submission, only: %i[show index update]
+    load_and_authorize_resource :submission, only: :destroy, unless: :service_jwt_request?
+
+    # A service identity (see ServiceAuth::ApiClients) may delete or archive only the
+    # submissions created by its own mapped user, never as a human role: anything else is
+    # a 404 so that existence is not revealed. This is not available to cookie or token users.
+    skip_authorization_check only: :destroy, if: :service_jwt_request?
+    before_action :load_own_submission!, only: :destroy, if: :service_jwt_request?
 
     before_action only: :create do
       authorize!(:create, Submission)
@@ -129,7 +136,9 @@ module Api
     end
 
     def destroy
-      if params[:permanently].in?(['true', true])
+      permanently = params[:permanently].in?(['true', true])
+
+      if permanently
         @submission.destroy!
       else
         @submission.update!(archived_at: Time.current)
@@ -137,10 +146,19 @@ module Api
         WebhookUrls.enqueue_events(@submission, 'submission.archived')
       end
 
+      audit_service_action('service_submission_delete', submission_id: @submission.id, permanently:) if service_jwt_request?
+
       render json: @submission.as_json(only: %i[id archived_at])
     end
 
     private
+
+    def load_own_submission!
+      @submission = Submission.find_by(id: params[:id], account_id: current_user.account_id,
+                                       created_by_user_id: current_user.id)
+
+      render json: { error: 'Not found' }, status: :not_found unless @submission
+    end
 
     def assign_submission_attrs(submission, attrs)
       archived = attrs.key?(:archived) ? attrs[:archived] : attrs[:archived_at]
