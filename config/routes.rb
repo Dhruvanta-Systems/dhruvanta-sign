@@ -9,7 +9,14 @@ Rails.application.routes.draw do
   jobs_console = Rails.env.development? || ENV['JOBS_CONSOLE_OPERATOR_SUBJECTS'].to_s.strip.present?
 
   if !Docuseal.multitenant? && defined?(Sidekiq::Web) && jobs_console
-    authenticated :user, ->(u) { u.sidekiq? } do
+    # An operator whose provider session has ended (external sign-in) is refused too.
+    operator = lambda do |request|
+      user = request.env['warden']&.authenticate(scope: :user)
+
+      user&.sidekiq? && (!Extensions.external_auth? || OidcSession.for_token(request.session[:oidc_session])&.user_id == user.id)
+    end
+
+    constraints(operator) do
       mount Sidekiq::Web => '/jobs'
     end
   end

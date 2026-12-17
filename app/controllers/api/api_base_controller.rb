@@ -14,6 +14,7 @@ module Api
     wrap_parameters false
 
     before_action :sync_active_storage_url_options
+    before_action :enforce_oidc_session, if: -> { Extensions.external_auth? }
     before_action :authenticate_user!
     check_authorization
 
@@ -106,17 +107,35 @@ module Api
       result
     end
 
+    # With external sign-in the provider's session is the only session: a call that
+    # authenticates by the browser cookie needs an active registry row, exactly as a
+    # page does (see ApplicationController#enforce_oidc_session). A call that carries an
+    # API token is judged by the token alone: the cookie is neither read nor needed.
+    def enforce_oidc_session
+      return if request.headers['X-Auth-Token'].present?
+
+      user = warden.authenticate(scope: :user)
+      return unless user
+
+      registry = OidcSession.for_token(session[:oidc_session])
+      return if registry && registry.user_id == user.id
+
+      sign_out(:user)
+      render json: { error: 'Not authenticated' }, status: :unauthorized
+    end
+
     def authenticate_user!
       render json: { error: 'Not authenticated' }, status: :unauthorized unless current_user
     end
 
     def current_user
-      super || @current_user ||=
-                 if request.headers['X-Auth-Token'].present?
-                   sha256 = Digest::SHA256.hexdigest(request.headers['X-Auth-Token'])
+      return super if request.headers['X-Auth-Token'].blank?
 
-                   User.joins(:access_token).active.find_by(access_token: { sha256: })
-                 end
+      @current_user ||= begin
+        sha256 = Digest::SHA256.hexdigest(request.headers['X-Auth-Token'])
+
+        User.joins(:access_token).active.find_by(access_token: { sha256: })
+      end
     end
 
     def current_account
