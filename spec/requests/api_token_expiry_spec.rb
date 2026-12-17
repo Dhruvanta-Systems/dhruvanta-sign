@@ -149,12 +149,12 @@ describe 'API and MCP token expiry' do
         migration.migrate(:down)
 
         [owner, other].each_with_index do |u, i|
-          connection.execute("INSERT INTO access_tokens (user_id, sha256, token, created_at, updated_at) " \
+          connection.execute('INSERT INTO access_tokens (user_id, sha256, token, created_at, updated_at) ' \
                              "VALUES (#{u.id}, 'sha-#{i}', 'x', NOW(), NOW())")
         end
-        connection.execute("INSERT INTO mcp_tokens (user_id, name, sha256, token_prefix, created_at, updated_at) " \
+        connection.execute('INSERT INTO mcp_tokens (user_id, name, sha256, token_prefix, created_at, updated_at) ' \
                            "VALUES (#{owner.id}, 'live', 'm-live', 'abcde', NOW(), NOW())")
-        connection.execute("INSERT INTO mcp_tokens (user_id, name, sha256, token_prefix, archived_at, created_at, updated_at) " \
+        connection.execute('INSERT INTO mcp_tokens (user_id, name, sha256, token_prefix, archived_at, created_at, updated_at) ' \
                            "VALUES (#{owner.id}, 'gone', 'm-gone', 'abcde', NOW(), NOW(), NOW())")
 
         migration.migrate(:up)
