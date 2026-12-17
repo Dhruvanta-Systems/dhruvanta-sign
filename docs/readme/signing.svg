@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title">
+  <title id="title">Two people sign the same PDF in parallel</title>
+  <rect width="1200" height="320" rx="26" fill="#112538"/>
+  <g fill="none" stroke="#203e50" stroke-width="2">
+    <circle cx="191" cy="160" r="184"/><circle cx="191" cy="160" r="159"/>
+    <circle cx="996" cy="160" r="184"/><circle cx="996" cy="160" r="159"/>
+    <path d="M0 160H1200M600 0V320" stroke-dasharray="2 10"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 160H346Q380 160 380 126V113Q380 79 414 79H760Q794 79 794 113V126Q794 160 828 160H940" stroke="#65e1bf" stroke-width="5"/>
+    <path d="M346 160Q380 160 380 194V207Q380 241 414 241H760Q794 241 794 207V194Q794 160 828 160" stroke="#ffca64" stroke-width="5"/>
+    <path d="M440 68L452 79L440 90M440 230L452 241L440 252M850 149L862 160L850 171" stroke="#fff5df" stroke-width="6"/>
+  </g>
+  <g transform="translate(102 51) rotate(-6 90 110)">
+    <rect x="15" y="13" width="176" height="219" rx="13" fill="#ff826d"/>
+    <rect width="176" height="219" rx="13" fill="#fff5df"/>
+    <path d="M25 30H98" stroke="#112538" stroke-width="11" stroke-linecap="round"/>
+    <path d="M22 55H153M65 89H150M65 133H132" stroke="#99b6b6" stroke-width="7" stroke-linecap="round"/>
+    <rect x="22" y="76" width="25" height="25" rx="5" fill="#65e1bf"/>
+    <path d="M28 88L34 94L43 82" fill="none" stroke="#112538" stroke-width="4"/>
+    <rect x="23" y="121" width="23" height="23" rx="4" fill="none" stroke="#426675" stroke-width="3"/>
+    <rect x="22" y="164" width="132" height="34" rx="5" fill="none" stroke="#287c75" stroke-width="3" stroke-dasharray="6 4"/>
+    <path d="M117 179L128 220L136 202L155 196Z" fill="#112538" stroke="#fff5df" stroke-width="2"/>
+  </g>
+  <g transform="translate(482 27)">
+    <rect width="228" height="104" rx="52" fill="#65e1bf"/>
+    <circle cx="52" cy="52" r="40" fill="#112538"/>
+    <circle cx="52" cy="43" r="15" fill="#65e1bf"/>
+    <path d="M27 76C33 54 71 54 77 76Q52 98 27 76" fill="#65e1bf"/>
+    <path d="M110 72H202" stroke="#329c90" stroke-width="3"/>
+    <path d="M112 63Q161 1 147 43T135 62Q175 29 162 55T184 51L198 55" fill="none" stroke="#112538" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g transform="translate(482 189)">
+    <rect width="228" height="104" rx="52" fill="#ffca64"/>
+    <circle cx="52" cy="52" r="40" fill="#112538"/>
+    <circle cx="52" cy="43" r="15" fill="#ffca64"/>
+    <path d="M27 76C33 54 71 54 77 76Q52 98 27 76" fill="#ffca64"/>
+    <path d="M110 72H202" stroke="#cd8b36" stroke-width="3"/>
+    <path d="M113 52C90 22 180 18 133 56S143 67 166 45Q157 70 178 53L198 43" fill="none" stroke="#112538" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g transform="translate(907 43) rotate(5 90 110)">
+    <rect x="-12" y="12" width="184" height="225" rx="13" fill="#65e1bf"/>
+    <path d="M13 0H141L184 43V212Q184 225 171 225H13Q0 225 0 212V13Q0 0 13 0" fill="#fff5df"/>
+    <path d="M141 0V33Q141 43 151 43H184" fill="#ffca64"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M26 31H93" stroke="#112538" stroke-width="11"/>
+      <path d="M26 63H155M26 83H122M26 148H151M26 204H151" stroke="#99b6b6" stroke-width="5"/>
+      <path d="M26 136Q75 74 61 116T49 135Q89 102 76 128T98 124L112 128" stroke="#13766d" stroke-width="5"/>
+      <path d="M29 181C6 151 96 147 49 185S59 196 82 174Q73 199 94 182L114 172" stroke="#ac541f" stroke-width="5"/>
+    </g>
+  </g>
+  <g transform="translate(1100 117) rotate(35)">
+    <rect x="-16" y="-74" width="32" height="145" rx="11" fill="#ff826d" stroke="#112538" stroke-width="4"/>
+    <path d="M-14 53H14V72L0 104L-14 72Z" fill="#ffca64" stroke="#112538" stroke-width="4"/>
+    <path d="M0 73V100M-14-48H14" stroke="#112538" stroke-width="4"/>
+    <circle cy="73" r="4" fill="#112538"/>
+  </g>
+  <path fill="#ffca64" d="M70 60Q72 83 92 84Q72 86 70 108Q68 86 48 84Q68 83 70 60M1134 215Q1136 245 1162 246Q1136 248 1134 277Q1132 248 1106 246Q1132 245 1134 215"/>
+</svg>
