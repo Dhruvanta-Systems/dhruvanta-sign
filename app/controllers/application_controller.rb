@@ -164,6 +164,11 @@ class ApplicationController < ActionController::Base
     redirect_to oidc_start_path(return_to: (request.fullpath if request.get? || request.head?))
   end
 
+  # Only a path on this app: never an address that could send a person elsewhere.
+  def safe_return_to(value)
+    SafeReturnPath.call(value) || root_path
+  end
+
   def current_account
     current_user&.account
   end

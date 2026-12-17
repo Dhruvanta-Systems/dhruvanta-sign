@@ -46,7 +46,8 @@ class SessionsController < Devise::SessionsController
     if params[:redir].present?
       return console_redirect_index_path(redir: params[:redir]) if params[:redir].starts_with?(Docuseal::CONSOLE_URL)
 
-      return params[:redir]
+      safe_path = SafeReturnPath.call(params[:redir])
+      return safe_path if safe_path
     end
 
     super

@@ -13,7 +13,7 @@ class TemplatesShareLinkController < ApplicationController
     @template.update!(template_params)
 
     if params[:redir].present?
-      redirect_to params[:redir]
+      redirect_to safe_return_to(params[:redir])
     else
       head :ok
     end
