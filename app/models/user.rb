@@ -117,10 +117,17 @@ class User < ApplicationRecord
     true
   end
 
+  # The identity provider subjects of the people who operate this installation (not
+  # account roles). A subject is set only by the provider sign-in, never by the user.
+  def self.operator_subjects
+    ENV.fetch('JOBS_CONSOLE_OPERATOR_SUBJECTS', '').split(',').filter_map { |subject| subject.strip.presence }
+  end
+
   def sidekiq?
     return true if Rails.env.development?
 
-    role == 'admin'
+    issuer = Oidc::Config.issuer
+    issuer.present? && sso_issuer == issuer && sso_subject.present? && self.class.operator_subjects.include?(sso_subject)
   end
 
   def self.sign_in_after_reset_password
