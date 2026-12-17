@@ -101,6 +101,27 @@ without it is refused with 403, and there is no token that reads every account.
 An `account_id` query parameter may only repeat the token's account. Set
 `SERVICE_JWT_ISSUER` to also require the `iss` claim.
 
+## Service JWT for the API
+
+`/api` can also accept `Authorization: Bearer <JWT>` from another service. It is off
+unless `SERVICE_JWT_JWKS_URL`, `SERVICE_JWT_AUDIENCE`, `SERVICE_JWT_ISSUER` and
+`SERVICE_JWT_API_CLIENTS` are all set. The token is verified against the issuer's keys
+(signature, `iss`, `aud`, `exp` and `nbf` with 30 seconds of clock skew).
+
+- `SERVICE_JWT_API_READ_SCOPE` is the scope required for GET and HEAD,
+  `SERVICE_JWT_API_WRITE_SCOPE` for POST, PUT, PATCH and DELETE.
+- `SERVICE_JWT_API_DELETE_SCOPE` (off unless set, never implied by the others) lets the
+  service delete or archive only the submissions created by its own mapped user.
+- `SERVICE_JWT_API_CLIENTS` is a comma separated list of
+  `subject=account_id:user_email`. The token carries no account claim of this
+  application, so this mapping is the authority: the request acts as that user, who must
+  be active, belong to that account and not be an administrator.
+- An `X-Auth-Token` header always takes precedence, and a bearer request never uses the
+  browser session.
+- The issuer's keys are fetched at most once per 30 seconds per process, and one fetch at
+  a time. A newly rotated key may therefore be rejected for up to 30 seconds after the
+  last fetch: publish new keys at least 30 seconds before signing with them.
+
 ## HTTP mail API
 
 With `MAIL_API_ENABLED=true`, a short list of transactional mails goes to an
