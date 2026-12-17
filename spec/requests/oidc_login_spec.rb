@@ -424,15 +424,16 @@ describe 'OpenID Connect sign-in', :oidc do
       expect(User.find_by(email: 'ada@example.com').sso_subject).to be_nil
     end
 
-    it 'joins the inviting account on a verified invited address, once' do
+    it 'holds an invited new person at the invitation page and creates nothing until they choose' do
       inviter = create(:user)
       AccountInvitation.invite!(account: inviter.account, email: 'ada@example.com', role: 'viewer')
 
       oidc_sign_in
 
-      user = User.find_by!(sso_subject: fake.subject)
-      expect(user).to have_attributes(account_id: inviter.account_id, role: 'viewer')
-      expect(AccountInvitation.pending).to be_empty
+      expect(User.find_by(sso_subject: fake.subject)).to be_nil
+      expect(Account.count).to eq(1)
+      expect(AccountInvitation.pending.count).to eq(1)
+      expect(response).to redirect_to('/pending_invitations')
     end
 
     it 'does not join on an address that is not verified' do
@@ -453,13 +454,14 @@ describe 'OpenID Connect sign-in', :oidc do
       expect(User.count).to eq(0)
     end
 
-    it 'still lets an invited person in when sign-up is closed' do
+    it 'does not create an account for an invited person when sign-up is closed' do
       inviter = create(:user)
       AccountInvitation.invite!(account: inviter.account, email: 'ada@example.com', role: 'editor')
 
       with_env('OIDC_ALLOW_SIGNUP' => 'false') { oidc_sign_in }
 
-      expect(response).to redirect_to('/')
+      expect(response).to redirect_to('/pending_invitations')
+      expect(User.find_by(sso_subject: fake.subject)).to be_nil
     end
   end
 

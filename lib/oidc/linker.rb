@@ -8,10 +8,11 @@ module Oidc
   #
   #   1. a user bound to this (issuer, sub) is that person, whatever address they
   #      have now; when the provider reports a new, free address the user follows it;
-  #   2. otherwise a PENDING invitation for the verified address joins the inviting
-  #      account, once, and the new user is bound to (issuer, sub);
-  #   3. otherwise a new account is created, but only when sign-up is allowed
-  #      (OIDC_ALLOW_SIGNUP);
+  #   2. otherwise a new account is created for them, bound to (issuer, sub), when
+  #      sign-up is allowed (OIDC_ALLOW_SIGNUP). A pending invitation for the verified
+  #      address never adds anyone to an account by itself: pending_invitation? tells the
+  #      caller to hold the sign-in until the person accepts or declines
+  #      (PendingInvitationsController);
   #   4. an address that already belongs to a user bound to ANOTHER subject (a
   #      recycled or taken-over address) never reaches that user: the sign-in is refused.
   module Linker
@@ -34,12 +35,23 @@ module Oidc
       User.find_by!(identity)
     end
 
+    # True for a person who is not yet known here and whose verified address has a
+    # pending invitation: nothing is created for them until they choose.
+    def pending_invitation?(claims)
+      return false if User.exists?(sso_issuer: Config.issuer, sso_subject: claims['sub'].to_s)
+
+      email = claims['email'].to_s.strip.downcase
+      raise Error, 'invalid_email' unless email.match?(User::VALIDATE_EMAIL_REGEXP)
+      raise Error.new('email_bound', :conflict, 'This email address belongs to another account.') if User.exists?(email:)
+
+      AccountInvitation.pending_for(email).exists?
+    end
+
     def join_or_provision(claims, identity, email)
       raise Error.new('email_bound', :conflict, 'This email address belongs to another account.') if User.exists?(email:)
 
       first_name, last_name = split_name(claims['name'].presence || claims['given_name'], claims)
-      AccountInvitation.accept!(email:, first_name:, last_name:, **identity) ||
-        provision(identity, email, first_name, last_name, claims)
+      provision(identity, email, first_name, last_name, claims)
     end
 
     def provision(identity, email, first_name, last_name, claims)

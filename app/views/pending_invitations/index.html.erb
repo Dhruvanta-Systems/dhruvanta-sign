@@ -1,0 +1,24 @@
+<div class="max-w-xl mx-auto mt-8">
+  <p class="text-2xl font-bold mb-4">Invitations</p>
+  <% if @invitations.empty? %>
+    <p class="mb-4">You have no pending invitations.</p>
+    <%= link_to t('back'), root_path, class: 'link' unless @held %>
+  <% else %>
+    <div class="divide-y divide-base-300">
+      <% @invitations.each do |invitation| %>
+        <div class="py-4">
+          <p class="mb-3">
+            <%= invitation.invited_by_user&.full_name.presence || 'An administrator' %> invited you to join
+            <b><%= invitation.account.name %></b> as <%= t(invitation.role) %>.
+          </p>
+          <div class="flex items-center gap-3">
+            <%= button_to 'Accept', accept_pending_invitation_path(invitation), method: :post, class: 'base-button' %>
+            <%= button_to 'Decline', decline_pending_invitation_path(invitation), method: :post, class: 'link text-sm' %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <p class="text-sm text-base-content/70 mt-4">You are only added to an account if you accept. Declining or ignoring an invitation leaves your own account as it is.</p>
+    <%= link_to t('back'), root_path, class: 'link mt-2 inline-block' unless @held %>
+  <% end %>
+</div>

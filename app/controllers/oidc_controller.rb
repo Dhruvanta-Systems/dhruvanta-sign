@@ -8,6 +8,8 @@
 #   DELETE /auth/oidc/logout              RP-initiated logout
 #   POST   /auth/oidc/backchannel-logout  the provider ends sessions (server to server)
 class OidcController < ApplicationController
+  include OidcSignIn
+
   skip_before_action :authenticate_user!
   skip_before_action :maybe_redirect_to_setup
   skip_before_action :enforce_oidc_session
@@ -78,19 +80,29 @@ class OidcController < ApplicationController
 
   def finish_sign_in(result)
     claims = result.claims
-    user = Oidc::Linker.call(claims)
     return_to = result.flow['return_to']
+    identity = identity_from(claims, result.id_token)
+    email = claims['email'].to_s.strip.downcase
+
+    # A new person with a pending invitation is not given an account yet: the verified
+    # identity is held in the session until they accept or decline (PendingInvitationsController).
+    held = Oidc::Linker.pending_invitation?(claims)
+    user = Oidc::Linker.call(claims) unless held
 
     reset_session
-    sign_in(user)
 
-    registry, token = OidcSession.open!(user:, issuer: Oidc::Config.issuer, sub: claims['sub'].to_s, sid: claims['sid'],
-                                        auth_time: claims['auth_time'], acr: claims['acr'], amr: claims['amr'])
-    session[:oidc_session] = token
-    session[:oidc_id_token] = result.id_token
-    Rails.logger.info("Oidc sign-in user=#{user.id} session=#{registry.id}")
+    if held
+      session[:oidc_pending] = { 'identity' => identity, 'at' => Time.current.to_i }
+      return redirect_to pending_invitations_path
+    end
 
-    redirect_to safe_return_to(return_to)
+    start_oidc_session(user, identity)
+
+    # The invitations are matched on the address the provider verified now, never on the stored one.
+    return redirect_to safe_return_to(return_to) unless AccountInvitation.pending_for(email).exists?
+
+    session[:oidc_verified_email] = email
+    redirect_to pending_invitations_path
   end
 
   def finish_step_up(result)
