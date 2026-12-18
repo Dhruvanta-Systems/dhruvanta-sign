@@ -3,6 +3,9 @@
 class TestingAccountsController < ApplicationController
   skip_authorization_check only: :destroy
 
+  # HIDE_SETTINGS=test_mode: nobody enters test mode; leaving it (destroy) always works.
+  before_action -> { head :not_found if Extensions.setting_hidden?(:test_mode) }, only: :create
+
   def create
     authorize!(:manage, current_account)
     authorize!(:manage, current_user)

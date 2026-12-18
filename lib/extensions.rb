@@ -120,6 +120,20 @@ module Extensions
       ENV['AUTH_MODE'].to_s.strip.casecmp?('external')
     end
 
+    # Settings sections this deployment hides (HIDE_SETTINGS, comma separated). Known names:
+    #   account    the Account link in the settings menu (the page itself stays routed)
+    #   plans      the Plans link (the plan page itself stays routed)
+    #   test_mode  every "Test mode" toggle, and entering test mode (leaving it always works)
+    def setting_hidden?(name)
+      ENV['HIDE_SETTINGS'].to_s.split(',').map { |value| value.strip.downcase }.include?(name.to_s)
+    end
+
+    # SAML single sign-on settings make no sense when sign-in belongs to an external
+    # provider, or when the operator runs the installation for every account.
+    def saml_settings?
+      !external_auth? && !operator_managed_infra?
+    end
+
     # Per-account and per-IP rate limits on sending and creating submissions.
     def abuse_controls?
       hosted? || ENV['ABUSE_CONTROLS'].to_s.strip.casecmp?('true')
