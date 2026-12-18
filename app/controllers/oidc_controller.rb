@@ -74,6 +74,10 @@ class OidcController < ApplicationController
 
   private
 
+  def safe_return_to(value)
+    SafeReturnPath.call(value) || default_return_path
+  end
+
   def require_configured
     head :not_found unless Oidc::Config.enabled?
   end
@@ -89,7 +93,7 @@ class OidcController < ApplicationController
     held = Oidc::Linker.pending_invitation?(claims)
     user = Oidc::Linker.call(claims) unless held
 
-    reset_session
+    reset_session_for_sign_in
 
     if held
       session[:oidc_pending] = { 'identity' => identity, 'at' => Time.current.to_i }

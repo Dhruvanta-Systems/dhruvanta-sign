@@ -15,9 +15,27 @@ module OidcSignIn
     claims.to_h.slice(*IDENTITY_KEYS).merge('id_token' => id_token)
   end
 
-  # `identity` is what identity_from returned. Call reset_session first.
+  # Ends whatever this browser was signed in as and starts a new session (a new session
+  # id, nothing carried over). Use it, not a bare reset_session, before a sign-in:
+  # reset_session empties the session but not the user Warden already loaded for this
+  # request, so a later sign_in of that same user would be skipped as "already signed
+  # in" and the new session would hold no user at all.
+  def reset_session_for_sign_in
+    sign_out(:user)
+    reset_session
+  end
+
+  # Where a person goes after signing in when no return path was asked for
+  # (OIDC_DEFAULT_RETURN_PATH, default this app's root).
+  def default_return_path
+    Oidc::Config.default_return_path || root_path
+  end
+
+  # `identity` is what identity_from returned. Call reset_session_for_sign_in first.
   def start_oidc_session(user, identity)
-    sign_in(user)
+    # force: a completed sign-in always writes the user into the new session, even when
+    # Warden still remembers that user from the cookie this request arrived with.
+    sign_in(user, force: true)
     user.forget_me! # no remember-me cookie, and any issued before is void
 
     registry, token = OidcSession.open!(user:, issuer: Oidc::Config.issuer, sub: identity['sub'].to_s, sid: identity['sid'],

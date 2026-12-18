@@ -13,6 +13,8 @@ module Oidc
   #   OIDC_REDIRECT_URI             the registered redirect URI (default: this app's
   #                                 /auth/oidc/callback)
   #   OIDC_POST_LOGOUT_REDIRECT_URI the registered post-logout URI (default: this app's root)
+  #   OIDC_DEFAULT_RETURN_PATH      a path on this app to go to after signing in when none was
+  #                                 asked for (default: this app's root)
   #   OIDC_SCOPES                   default "openid email profile" ("offline_access" is
   #                                 never requested: there are no refresh tokens)
   #   OIDC_TOKEN_AUTH_METHOD        "basic" (client_secret_basic) or "post"
@@ -73,6 +75,11 @@ module Oidc
     def post_logout_redirect_uri
       env('OIDC_POST_LOGOUT_REDIRECT_URI').presence ||
         Rails.application.routes.url_helpers.root_url(**Docuseal.default_url_options)
+    end
+
+    # nil unless OIDC_DEFAULT_RETURN_PATH is one local path (see SafeReturnPath).
+    def default_return_path
+      SafeReturnPath.call(env('OIDC_DEFAULT_RETURN_PATH'))
     end
 
     def scopes
