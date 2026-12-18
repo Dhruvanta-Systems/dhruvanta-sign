@@ -21,7 +21,9 @@ class AccountsController < ApplicationController
   def update
     current_account.update!(account_params)
 
-    unless Docuseal.multitenant?
+    # The application URL serves every account: with operator-managed infrastructure it is
+    # the operator's, and an account admin cannot change it here.
+    unless Docuseal.multitenant? || Extensions.operator_managed_infra?
       @encrypted_config = EncryptedConfig.find_or_initialize_by(account: current_account,
                                                                 key: EncryptedConfig::APP_URL_KEY)
 
