@@ -19,6 +19,7 @@ verification) is the [`openid_connect`](https://github.com/nov/openid_connect) g
 | `OIDC_CLIENT_SECRET_FILE` | Path of a file holding the client secret. Required; the secret is never read from the environment. |
 | `OIDC_REDIRECT_URI` | The registered redirect URI, byte-exact. Default: this app's `/auth/oidc/callback`. |
 | `OIDC_POST_LOGOUT_REDIRECT_URI` | The registered post-logout URI. Default: this app's root. |
+| `OIDC_DEFAULT_RETURN_PATH` | A path on this app to go to after signing in when no return path was asked for, e.g. `/dashboard`. Anything that is not one local path is ignored. Default: this app's root. |
 | `OIDC_SCOPES` | Default `openid email profile`. `offline_access` is never requested: there are no refresh tokens. |
 | `OIDC_TOKEN_AUTH_METHOD` | `basic` (`client_secret_basic`, client id and secret URL-encoded before base64) or `post`. Default: basic, or post when the provider does not offer basic. |
 | `OIDC_ID_TOKEN_ALGS` | Accepted signature algorithms, default `ES256 ES384 RS256 PS256`. `none` and HMAC algorithms are never accepted. |

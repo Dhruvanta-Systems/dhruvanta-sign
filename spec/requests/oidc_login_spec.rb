@@ -116,6 +116,93 @@ describe 'OpenID Connect sign-in', :oidc do
     end
   end
 
+  # A browser that is still signed in (or holds the cookie of a sign-in that has since
+  # ended) and signs in again. Every other sign-in spec starts from an empty cookie jar
+  # or signs out first, which is how a sign-in that left the new session with no user in
+  # it went unnoticed.
+  describe 'signing in again in a browser that is already signed in' do
+    def session_user_id
+      session['warden.user.user.key']&.first&.first
+    end
+
+    it 'keeps the same person signed in as the same user, in a new session' do
+      user = sign_in_user
+      first_session_id = session.id.to_s
+      expect(first_session_id).to be_present
+      expect(session_user_id).to eq(user.id)
+
+      oidc_sign_in
+
+      expect(response).to redirect_to('/')
+      expect(session_user_id).to eq(user.id)
+      expect(session.id.to_s).not_to eq(first_session_id)
+      expect(OidcSession.for_token(session[:oidc_session]).user).to eq(user)
+
+      get '/dashboard'
+      expect(response).to have_http_status(:ok)
+      expect(controller.current_user).to eq(user)
+
+      get '/settings/profile'
+      expect(response).to have_http_status(:ok)
+      expect(controller.current_user).to eq(user)
+    end
+
+    it 'seats the user again when the earlier sign-in has already ended' do
+      user = sign_in_user
+      user.oidc_sessions.sole.update!(expires_at: 1.minute.ago)
+
+      oidc_sign_in
+
+      expect(session_user_id).to eq(user.id)
+      get '/settings/profile'
+      expect(response).to have_http_status(:ok)
+      expect(controller.current_user).to eq(user)
+    end
+
+    it 'signs a different person in as that person, never as the one before' do
+      first = sign_in_user
+      first_session_id = session.id.to_s
+      fake.subject = SecureRandom.uuid
+      fake.claims = { email: 'grace@example.com' }
+
+      oidc_sign_in
+
+      second = User.find_by!(sso_subject: fake.subject)
+      expect(second).not_to eq(first)
+      expect(controller.current_user).to eq(second) # the callback itself already acts as the new person
+      expect(session_user_id).to eq(second.id)
+      expect(session.id.to_s).not_to eq(first_session_id)
+      expect(OidcSession.for_token(session[:oidc_session]).user).to eq(second)
+
+      get '/settings/profile'
+      expect(response).to have_http_status(:ok)
+      expect(controller.current_user).to eq(second)
+    end
+  end
+
+  describe 'OIDC_DEFAULT_RETURN_PATH' do
+    it 'is where a sign-in that asked for no page lands' do
+      with_env('OIDC_DEFAULT_RETURN_PATH' => '/dashboard') { oidc_sign_in }
+
+      expect(response).to redirect_to('/dashboard')
+    end
+
+    it 'never wins over a page the person asked for' do
+      with_env('OIDC_DEFAULT_RETURN_PATH' => '/dashboard') { get oidc_authorize(return_to: '/settings/profile') }
+
+      expect(response).to redirect_to('/settings/profile')
+    end
+
+    it 'is ignored unless it is one path on this app' do
+      ['https://evil.example.net/', '//evil.example.net', 'dashboard', '/\\evil.example.net'].each do |value|
+        with_env('OIDC_DEFAULT_RETURN_PATH' => value) { oidc_sign_in }
+
+        expect(response).to redirect_to('/'), "#{value.inspect} was used"
+        delete '/auth/oidc/logout'
+      end
+    end
+  end
+
   describe 'the authorization response' do
     it 'refuses a state that is not the one it stored' do
       fake.state_param = 'forged-state-value-forged-state-value'

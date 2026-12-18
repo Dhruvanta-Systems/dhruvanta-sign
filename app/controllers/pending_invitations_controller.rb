@@ -41,7 +41,7 @@ class PendingInvitationsController < ApplicationController
     else
       invitation.accept!(current_user, @email)
       session.delete(:oidc_verified_email)
-      redirect_to root_path, notice:
+      redirect_to default_return_path, notice:
     end
   rescue AccountInvitation::NotAcceptable => e
     redirect_to pending_invitations_path, alert: e.message
@@ -54,7 +54,7 @@ class PendingInvitationsController < ApplicationController
 
     return redirect_to pending_invitations_path if invitations.exists?
 
-    held? ? continue_without_joining : redirect_to(root_path, notice: 'Invitation declined.')
+    held? ? continue_without_joining : redirect_to(default_return_path, notice: 'Invitation declined.')
   end
 
   private
@@ -93,7 +93,7 @@ class PendingInvitationsController < ApplicationController
     user = invitation.accept_new!(verified_email: @email, first_name:, last_name:,
                                   sso_issuer: Oidc::Config.issuer, sso_subject: identity['sub'].to_s)
 
-    finish_held(user, root_path, notice)
+    finish_held(user, default_return_path, notice)
   end
 
   # The last invitation was declined: a person who has not joined anything gets their own account.
@@ -105,13 +105,13 @@ class PendingInvitationsController < ApplicationController
       return render plain: 'Sign-up is closed.', status: :forbidden
     end
 
-    finish_held(Oidc::Linker.call(identity), root_path, 'Invitation declined.')
+    finish_held(Oidc::Linker.call(identity), default_return_path, 'Invitation declined.')
   end
 
   def finish_held(user, path, notice)
     identity = @held['identity']
 
-    reset_session
+    reset_session_for_sign_in
     start_oidc_session(user, identity)
 
     redirect_to path, notice:
