@@ -179,7 +179,22 @@ module Api
     end
 
     def authenticate_user!
-      render json: { error: 'Not authenticated' }, status: :unauthorized unless current_user
+      return if current_user
+
+      if token_expired?
+        response.headers['WWW-Authenticate'] = 'Bearer error="invalid_token", error_description="The API token expired"'
+
+        return render json: { error: 'API token expired. Generate a new token in the settings.', code: 'token_expired' },
+                      status: :unauthorized
+      end
+
+      render json: { error: 'Not authenticated' }, status: :unauthorized
+    end
+
+    def token_expired?
+      header = request.headers['X-Auth-Token']
+
+      header.present? && AccessToken.exists?(sha256: Digest::SHA256.hexdigest(header), expires_at: ..Time.current)
     end
 
     def current_user
@@ -189,7 +204,9 @@ module Api
       @current_user ||= begin
         sha256 = Digest::SHA256.hexdigest(request.headers['X-Auth-Token'])
 
-        User.joins(:access_token).active.find_by(access_token: { sha256: })
+        token = AccessToken.unexpired.find_by(sha256:)
+
+        User.active.find_by(id: token.user_id).tap { token.stamp_expiry! } if token
       end
     end
 

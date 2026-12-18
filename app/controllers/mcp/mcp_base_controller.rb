@@ -61,7 +61,23 @@ module Mcp
     end
 
     def authenticate_user!
-      render json: { error: 'Not authenticated' }, status: :unauthorized unless current_user
+      return if current_user
+
+      if token_expired?
+        response.headers['WWW-Authenticate'] = 'Bearer error="invalid_token", error_description="The token expired"'
+
+        return render json: { error: 'Token expired. Create a new token in the settings.', code: 'token_expired' },
+                      status: :unauthorized
+      end
+
+      render json: { error: 'Not authenticated' }, status: :unauthorized
+    end
+
+    def token_expired?
+      token = request.headers['Authorization'].to_s[/\ABearer\s+(.+)\z/, 1]
+
+      token.present? && McpToken.exists?(sha256: Digest::SHA256.hexdigest(token), archived_at: nil,
+                                         expires_at: ..Time.current)
     end
 
     def verify_mcp_enabled!
@@ -85,7 +101,9 @@ module Mcp
 
       sha256 = Digest::SHA256.hexdigest(token)
 
-      User.joins(:mcp_tokens).active.find_by(mcp_tokens: { sha256:, archived_at: nil })
+      mcp_token = McpToken.unexpired.find_by(sha256:, archived_at: nil)
+
+      User.active.find_by(id: mcp_token.user_id).tap { mcp_token.stamp_expiry! } if mcp_token
     end
   end
 end
