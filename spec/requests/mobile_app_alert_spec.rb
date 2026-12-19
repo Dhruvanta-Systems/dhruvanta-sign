@@ -20,7 +20,7 @@ RSpec.describe 'Mobile app banner' do
 
   def banner_link(agent)
     sign_in user
-    get '/settings/profile', headers: { 'User-Agent' => agent }
+    get '/dashboard', headers: { 'User-Agent' => agent }
     expect(response).to have_http_status(:ok)
 
     banner = Nokogiri::HTML(response.body).at_css('#mobile_app_alert')
