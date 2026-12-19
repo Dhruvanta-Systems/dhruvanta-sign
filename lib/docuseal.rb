@@ -66,6 +66,23 @@ module Docuseal
       end
   end
 
+  # Store listing for the "Install app" banner that signed-in phone browsers see.
+  # MOBILE_APP_IOS_URL and MOBILE_APP_ANDROID_URL replace the listing for their platform.
+  # Set one to an empty value to hide the banner on that platform, for an installation
+  # that publishes no app of its own. Unset keeps the default listing.
+  def mobile_app_url(os)
+    key, default =
+      if os.to_s == 'ios'
+        ['MOBILE_APP_IOS_URL', APP_STORE_URL]
+      else
+        ['MOBILE_APP_ANDROID_URL', GOOGLE_PLAY_URL]
+      end
+
+    return default unless ENV.key?(key)
+
+    ENV[key].to_s.strip.presence
+  end
+
   def multitenant?
     ENV['MULTITENANT'] == 'true'
   end
