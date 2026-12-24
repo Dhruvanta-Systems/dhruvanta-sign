@@ -21,7 +21,7 @@ describe SendWebhookRequest, :multitenant do
     allow(DownloadUtils).to receive(:resolve).and_return(['93.184.216.34'])
     stub_request(:post, webhook_url.url).to_return(status: 200)
     pinned = []
-    allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value } # rubocop:disable RSpec/AnyInstance
+    allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value }
 
     deliver
 

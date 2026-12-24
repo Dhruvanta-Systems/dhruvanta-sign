@@ -39,6 +39,7 @@ module DownloadUtils
   DEFAULT_READ_TIMEOUT = 20
   MAX_REDIRECTS = 3
   MAX_HEADER_BYTES = 64.kilobytes
+  MAX_HEADER_TOTAL_BYTES = 1.megabyte
   REDIRECT_STATUSES = [301, 302, 303, 307, 308].freeze
 
   # Addresses a download may never connect to: loopback, private, shared (CGNAT),
@@ -57,9 +58,20 @@ module DownloadUtils
   BLOCKED_IPV6 = %w[2001::/32 2001:db8::/32 2002::/16].map { |cidr| IPAddr.new(cidr) }.freeze
 
   # Extended onto the connection's buffered socket: Net::HTTP reads header lines with no
-  # length limit, so a server could send one endless header line. The read buffer only
-  # outgrows one read when no line end has arrived yet, so this caps a header line.
+  # length or count limit. Two caps: one header line (the read buffer only outgrows one read
+  # while no line end has arrived), and the total of all lines read on the connection
+  # (status line, headers, chunk sizes and trailers; body bytes are not read by line).
   module HeaderLimit
+    def readuntil(terminator, ignore_eof = false)
+      line = super
+
+      @header_bytes = @header_bytes.to_i + line.bytesize
+
+      raise Net::HTTPBadResponse, 'response headers too large' if @header_bytes > DownloadUtils::MAX_HEADER_TOTAL_BYTES
+
+      line
+    end
+
     private
 
     def rbuf_fill
@@ -148,7 +160,11 @@ module DownloadUtils
   # request is refused. The returned address is what the caller must connect to.
   def resolve_public_address!(host, uri: host)
     host = host.to_s.delete_prefix('[').delete_suffix(']').delete_suffix('.')
-    addresses = resolve(host)
+    addresses = begin
+      resolve(host)
+    rescue SocketError, Timeout::Error
+      [] # a name that does not exist raises; answer exactly like a non-public one
+    end
 
     # One message for "does not resolve" and "resolves to a non-public address", so a
     # caller cannot use the error text to learn which internal names exist.

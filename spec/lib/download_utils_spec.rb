@@ -34,8 +34,11 @@ describe DownloadUtils do
       '::ffff:a9fe:a9fe' => 'mapped metadata', '::127.0.0.1' => 'compatible loopback',
       '64:ff9b::7f00:1' => 'NAT64', '2001:db8::1' => 'documentation', '2002:7f00:1::' => '6to4', '2001::1' => 'Teredo'
     }.each do |address, label|
-      it "refuses IPv6 #{address} (#{label})" do
-        expect(described_class.public_address?(address)).to be(false)
+      it "refuses a host that resolves to IPv6 #{address} (#{label})" do
+        stub_dns('v6.example.test' => [address])
+
+        expect { described_class.resolve_public_address!('v6.example.test') }
+          .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
       end
     end
 
@@ -72,7 +75,7 @@ describe DownloadUtils do
       allow(described_class).to receive(:resolve) { answers.shift || ['10.0.0.5'] }
       stub_request(:get, url).to_return(ok)
       pinned = []
-      allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value } # rubocop:disable RSpec/AnyInstance
+      allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value }
 
       described_class.call(url, validate: true)
 
@@ -158,7 +161,7 @@ describe DownloadUtils do
       stub_request(:get, url).to_return(status: 302, headers: { 'Location' => 'https://cdn.example.test/doc.pdf' })
       stub_request(:get, 'https://cdn.example.test/doc.pdf').to_return(ok)
       pinned = []
-      allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value } # rubocop:disable RSpec/AnyInstance
+      allow_any_instance_of(Net::HTTP).to receive(:ipaddr=) { |_, value| pinned << value }
 
       expect(described_class.call(url, validate: true).body).to eq('PDF-DATA')
       expect(pinned).to eq([public_ip, '93.184.216.35'])
@@ -235,8 +238,8 @@ describe DownloadUtils do
       stub_dns('files.example.test' => [public_ip])
       stub_request(:get, url).to_return(ok)
       timeouts = []
-      allow_any_instance_of(Net::HTTP).to receive(:open_timeout=) { |_, v| timeouts << [:open, v] } # rubocop:disable RSpec/AnyInstance
-      allow_any_instance_of(Net::HTTP).to receive(:read_timeout=) { |_, v| timeouts << [:read, v] } # rubocop:disable RSpec/AnyInstance
+      allow_any_instance_of(Net::HTTP).to receive(:open_timeout=) { |_, v| timeouts << [:open, v] }
+      allow_any_instance_of(Net::HTTP).to receive(:read_timeout=) { |_, v| timeouts << [:read, v] }
 
       with_env('DOWNLOAD_OPEN_TIMEOUT_SECONDS' => '3', 'DOWNLOAD_READ_TIMEOUT_SECONDS' => '4') do
         described_class.call(url, validate: true)
@@ -286,30 +289,39 @@ describe DownloadUtils do
       expect { described_class.call(url, validate: true) }.to raise_error(described_class::UnableToDownload)
     end
 
-    it 'gives the same error for a host that does not resolve and one that resolves privately' do
-      messages = [[], ['10.0.0.5']].map do |addresses|
-        stub_dns('files.example.test' => addresses)
+    it 'gives the same error for a host that does not exist and one that resolves privately' do
+      messages = %i[missing private].map do |kind|
+        if kind == :missing
+          allow(described_class).to receive(:resolve).and_raise(SocketError, 'getaddrinfo: Name or service not known')
+        else
+          allow(described_class).to receive(:resolve).and_return(['10.0.0.5'])
+        end
+
         described_class.call(url, validate: true)
       rescue described_class::UnableToDownload => e
         e.message
       end
 
       expect(messages.uniq.size).to eq(1)
+      expect(messages.first).to match(/Can't download from this address/)
+      expect { described_class.validate_url!(url) }
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
     end
 
     context 'with a server that answers slowly or without limit' do
       let(:server) { TCPServer.new('127.0.0.1', 0) }
+      let(:threads) { [] }
       let(:server_url) { "http://127.0.0.1:#{server.addr[1]}/doc.pdf" }
 
       around do |example|
         example.run
       ensure
-        @thread&.kill
+        threads.each(&:kill)
         server.close
       end
 
       def serve
-        @thread = Thread.new do
+        threads << Thread.new do
           client = server.accept
           client.readpartial(4096)
           yield client
@@ -338,6 +350,21 @@ describe DownloadUtils do
         end
 
         expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 1.8
+      end
+
+      it 'refuses many short header lines delivered in small batches' do
+        serve do |client|
+          client.write("HTTP/1.1 200 OK\r\nContent-Length: 4\r\n")
+          batch = "X-Pad: aaaaaaaaaa\r\n" * 400
+          200.times do
+            client.write(batch)
+            sleep 0.001
+          end
+          client.write("\r\nDATA")
+        end
+
+        expect { described_class.call(server_url, validate: false) }
+          .to raise_error(described_class::UnableToDownload, /ConnectionFailed/)
       end
 
       it 'refuses a response header line that has no end in sight' do
