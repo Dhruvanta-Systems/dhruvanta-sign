@@ -148,6 +148,27 @@ describe DownloadUtils do
       expect(WebMock).not_to have_requested(:get, 'https://169.254.169.254/latest')
     end
 
+    it 'refuses a redirect to an IPv6 literal without a lookup' do
+      stub_dns('files.example.test' => [public_ip])
+      stub_request(:get, url).to_return(status: 302, headers: { 'Location' => 'https://[fd00::1]/x' })
+
+      expect { described_class.call(url, validate: true) }
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
+      expect(WebMock).not_to have_requested(:get, 'https://[fd00::1]/x')
+    end
+
+    it 'vets an IP literal itself and never sends it to the resolver' do
+      allow(described_class).to receive(:resolve).and_raise('the resolver must not be called for a literal')
+
+      expect(described_class.resolve_public_address!(public_ip)).to eq(public_ip)
+      expect(described_class.resolve_public_address!('[2606:4700:4700::1111]')).to eq('2606:4700:4700::1111')
+      %w[10.0.0.1 169.254.169.254 [fd00::1] [::ffff:10.0.0.1]].each do |literal|
+        expect { described_class.resolve_public_address!(literal) }
+          .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
+      end
+      expect(described_class).not_to have_received(:resolve)
+    end
+
     it 'refuses a redirect to plain http' do
       stub_dns('files.example.test' => [public_ip])
       stub_request(:get, url).to_return(status: 302, headers: { 'Location' => 'http://files.example.test/x' })

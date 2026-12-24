@@ -161,7 +161,7 @@ module DownloadUtils
   def resolve_public_address!(host, uri: host)
     host = host.to_s.delete_prefix('[').delete_suffix(']').delete_suffix('.')
     addresses = begin
-      resolve(host)
+      literal_addresses(host) || resolve(host)
     rescue SocketError, Timeout::Error
       [] # a name that does not exist raises; answer exactly like a non-public one
     end
@@ -173,6 +173,15 @@ module DownloadUtils
     end
 
     addresses.find { |address| address.exclude?(':') } || addresses.first
+  end
+
+  # An IP literal is vetted as written and never sent to the resolver. Forms the strict
+  # parser rejects (decimal, octal or hex IPv4) still go to the resolver, which returns
+  # the numeric address that is vetted and connected to.
+  def literal_addresses(host)
+    [IPAddr.new(host.split('%', 2).first).to_s]
+  rescue IPAddr::Error
+    nil
   end
 
   def resolve(host)
