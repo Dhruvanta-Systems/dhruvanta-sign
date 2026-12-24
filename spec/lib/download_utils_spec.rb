@@ -84,7 +84,7 @@ describe DownloadUtils do
       stub_dns('files.example.test' => ['10.0.0.5'])
 
       expect { described_class.call(url, validate: true) }
-        .to raise_error(described_class::UnableToDownload, /non-public address/)
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
       expect(WebMock).not_to have_requested(:get, url)
     end
 
@@ -92,7 +92,7 @@ describe DownloadUtils do
       stub_dns('files.example.test' => [public_ip, '192.168.0.9'])
 
       expect { described_class.call(url, validate: true) }
-        .to raise_error(described_class::UnableToDownload, /non-public address/)
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
       expect(WebMock).not_to have_requested(:get, url)
     end
 
@@ -100,7 +100,7 @@ describe DownloadUtils do
       stub_dns('files.example.test' => [])
 
       expect { described_class.call(url, validate: true) }
-        .to raise_error(described_class::UnableToDownload, /could not be resolved/)
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
     end
 
     %w[
@@ -133,7 +133,7 @@ describe DownloadUtils do
       stub_request(:get, 'https://internal.example.test/x').to_return(ok)
 
       expect { described_class.call(url, validate: true) }
-        .to raise_error(described_class::UnableToDownload, /non-public address/)
+        .to raise_error(described_class::UnableToDownload, /Can't download from this address/)
       expect(WebMock).not_to have_requested(:get, 'https://internal.example.test/x')
     end
 
@@ -277,6 +277,77 @@ describe DownloadUtils do
       stub_request(:get, url).to_return(status: 404)
 
       expect { described_class.call(url, validate: true) }.to raise_error(described_class::UnableToDownload)
+    end
+
+    it 'turns a corrupt compressed response into the download error' do
+      stub_dns('files.example.test' => [public_ip])
+      stub_request(:get, url).to_raise(Zlib::DataError)
+
+      expect { described_class.call(url, validate: true) }.to raise_error(described_class::UnableToDownload)
+    end
+
+    it 'gives the same error for a host that does not resolve and one that resolves privately' do
+      messages = [[], ['10.0.0.5']].map do |addresses|
+        stub_dns('files.example.test' => addresses)
+        described_class.call(url, validate: true)
+      rescue described_class::UnableToDownload => e
+        e.message
+      end
+
+      expect(messages.uniq.size).to eq(1)
+    end
+
+    context 'with a server that answers slowly or without limit' do
+      let(:server) { TCPServer.new('127.0.0.1', 0) }
+      let(:server_url) { "http://127.0.0.1:#{server.addr[1]}/doc.pdf" }
+
+      around do |example|
+        example.run
+      ensure
+        @thread&.kill
+        server.close
+      end
+
+      def serve
+        @thread = Thread.new do
+          client = server.accept
+          client.readpartial(4096)
+          yield client
+        rescue SystemCallError, IOError
+          nil
+        ensure
+          client&.close
+        end
+      end
+
+      it 'ends a request whose headers trickle in, at the overall deadline' do
+        serve do |client|
+          client.write("HTTP/1.1 200 OK\r\nContent-Length: 4\r\nX-Pad: ")
+          40.times do
+            client.write('a')
+            sleep 0.05
+          end
+          client.write("\r\n\r\nDATA")
+        end
+
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+        with_env('DOWNLOAD_DEADLINE_SECONDS' => '0.5') do
+          expect { described_class.call(server_url, validate: false) }
+            .to raise_error(described_class::UnableToDownload, /Timed out/)
+        end
+
+        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 1.8
+      end
+
+      it 'refuses a response header line that has no end in sight' do
+        serve do |client|
+          client.write("HTTP/1.1 200 OK\r\nContent-Length: 4\r\nX-Pad: #{'a' * 1_000_000}\r\n\r\nDATA")
+        end
+
+        expect { described_class.call(server_url, validate: false) }
+          .to raise_error(described_class::UnableToDownload, /ConnectionFailed/)
+      end
     end
 
     it 'does not check the address when validation is off' do

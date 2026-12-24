@@ -14,7 +14,7 @@ describe Submitters::NormalizeValues do
       allow(DownloadUtils).to receive(:resolve).and_return(['10.0.0.5'])
 
       expect { described_class.find_or_create_blob_from_url(account, url) }
-        .to raise_error(DownloadUtils::UnableToDownload, /non-public address/)
+        .to raise_error(DownloadUtils::UnableToDownload, /Can't download from this address/)
     ensure
       described_class::CHECKSUM_CACHE_STORE.delete("1:#{url}")
     end

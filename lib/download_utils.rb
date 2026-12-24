@@ -38,6 +38,7 @@ module DownloadUtils
   DEFAULT_OPEN_TIMEOUT = 10
   DEFAULT_READ_TIMEOUT = 20
   MAX_REDIRECTS = 3
+  MAX_HEADER_BYTES = 64.kilobytes
   REDIRECT_STATUSES = [301, 302, 303, 307, 308].freeze
 
   # Addresses a download may never connect to: loopback, private, shared (CGNAT),
@@ -54,6 +55,19 @@ module DownloadUtils
   # IPv4-mapped and IPv4-compatible addresses are unwrapped and checked as IPv4.
   GLOBAL_UNICAST_IPV6 = IPAddr.new('2000::/3')
   BLOCKED_IPV6 = %w[2001::/32 2001:db8::/32 2002::/16].map { |cidr| IPAddr.new(cidr) }.freeze
+
+  # Extended onto the connection's buffered socket: Net::HTTP reads header lines with no
+  # length limit, so a server could send one endless header line. The read buffer only
+  # outgrows one read when no line end has arrived yet, so this caps a header line.
+  module HeaderLimit
+    private
+
+    def rbuf_fill
+      super
+
+      raise Net::HTTPBadResponse, 'response header too large' if @rbuf.bytesize > DownloadUtils::MAX_HEADER_BYTES
+    end
+  end
 
   module_function
 
@@ -102,7 +116,7 @@ module DownloadUtils
       return resp
     end
   rescue Faraday::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Timeout::Error, URI::Error,
-         Addressable::URI::InvalidURIError, IPAddr::Error => e
+         Addressable::URI::InvalidURIError, IPAddr::Error, Zlib::Error => e
     raise UnableToDownload, "Error loading: #{url}. #{e.class.name.split('::').last}"
   end
 
@@ -136,10 +150,10 @@ module DownloadUtils
     host = host.to_s.delete_prefix('[').delete_suffix(']').delete_suffix('.')
     addresses = resolve(host)
 
-    raise UnableToDownload, "Error loading: #{uri}. Host could not be resolved." if addresses.empty?
-
-    unless addresses.all? { |address| public_address?(address) }
-      raise UnableToDownload, "Error loading: #{uri}. Can't download from a non-public address."
+    # One message for "does not resolve" and "resolves to a non-public address", so a
+    # caller cannot use the error text to learn which internal names exist.
+    if addresses.empty? || !addresses.all? { |address| public_address?(address) }
+      raise UnableToDownload, "Error loading: #{uri}. Can't download from this address."
     end
 
     addresses.find { |address| address.exclude?(':') } || addresses.first
@@ -170,22 +184,28 @@ module DownloadUtils
 
     body = ''.b
 
-    resp = conn(address:).get(uri) do |req|
-      req.options.open_timeout = [open_timeout_seconds, remaining].min
-      req.options.read_timeout = [read_timeout_seconds, remaining].min
+    # The deadline covers the whole hop (connect, TLS, status line, headers and body), not
+    # just the body: Net::HTTP only starts streaming once the headers are in.
+    resp = Timeout.timeout(remaining) do
+      conn(address:).get(uri) do |req|
+        req.options.open_timeout = [open_timeout_seconds, remaining].min
+        req.options.read_timeout = [read_timeout_seconds, remaining].min
 
-      req.options.on_data = proc do |chunk, received_bytes, env|
-        if env.response_headers['content-length'].to_i > max_size || received_bytes > max_size
-          raise UnableToDownload, "Error loading: #{uri}. File is too large."
+        req.options.on_data = proc do |chunk, received_bytes, env|
+          if env.response_headers['content-length'].to_i > max_size || received_bytes > max_size
+            raise UnableToDownload, "Error loading: #{uri}. File is too large."
+          end
+
+          raise UnableToDownload, "Error loading: #{uri}. Timed out." if monotonic_now > deadline
+
+          body << chunk if env.status < 300
         end
-
-        raise UnableToDownload, "Error loading: #{uri}. Timed out." if monotonic_now > deadline
-
-        body << chunk if env.status < 300
       end
     end
 
     [resp, body]
+  rescue Timeout::Error, Faraday::TimeoutError
+    raise UnableToDownload, "Error loading: #{uri}. Timed out."
   end
 
   # With an address, the socket connects to that address while the URL keeps the
@@ -194,6 +214,10 @@ module DownloadUtils
     Faraday.new do |faraday|
       faraday.adapter :net_http do |http|
         http.ipaddr = address if address
+        http.define_singleton_method(:connect) do
+          super()
+          @socket.extend(HeaderLimit)
+        end
       end
     end
   end
