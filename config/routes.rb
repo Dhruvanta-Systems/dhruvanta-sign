@@ -66,7 +66,6 @@ Rails.application.routes.draw do
     put 'identity_verification/:field_uuid', to: 'identity_verification#start'
     post 'identity_verification', to: 'identity_verification#complete'
     post 'identity_verification/callbacks/:provider', to: 'identity_verification#callback'
-    resources :submitter_form_views, only: %i[create]
     resources :submitters, only: %i[index show update]
     resources :submissions, only: %i[index show create update destroy] do
       resources :documents, only: %i[index], controller: 'submission_documents'

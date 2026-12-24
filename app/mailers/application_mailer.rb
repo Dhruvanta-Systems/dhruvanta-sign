@@ -21,6 +21,18 @@ class ApplicationMailer < ActionMailer::Base
   after_action :set_message_uuid
   after_action :set_mail_api_routing_headers
 
+  rescue_from StandardError do |e|
+    raise e if e.message.match?(/\A\d+\z/)
+
+    emailable_id, emailable_type = @message_metadata.to_h.values_at('record_id', 'record_type')
+
+    account_id = EmailEvent.new(emailable_id:, emailable_type:).emailable&.account&.id
+
+    raise e unless account_id
+
+    raise e.exception("#{account_id} #{e.message}")
+  end
+
   def default_url_options
     Docuseal.default_url_options.merge(host: ENV.fetch('EMAIL_HOST', Docuseal.default_url_options[:host]))
   end
@@ -30,7 +42,7 @@ class ApplicationMailer < ActionMailer::Base
   end
 
   def set_message_uuid
-    message['X-Message-Uuid'] = SecureRandom.uuid
+    message['X-Message-Uuid'] = SecureRandom.uuid_v7
   end
 
   # Routing headers read by `Outbound::HttpMailApiDeliveryMethod` to decide
