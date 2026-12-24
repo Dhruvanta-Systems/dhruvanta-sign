@@ -19,6 +19,8 @@ class SendTestWebhookRequestJob
 
     return unless webhook_url
 
+    address = nil
+
     if Docuseal.multitenant?
       uri = begin
         URI(webhook_url.url)
@@ -28,6 +30,8 @@ class SendTestWebhookRequestJob
 
       raise HttpsError, 'Only HTTPS is allowed.' if uri.scheme != 'https' || [443, nil].exclude?(uri.port)
       raise LocalhostError, "Can't send to localhost." if uri.host.in?(SendWebhookRequest::LOCALHOSTS)
+
+      address = SendWebhookRequest.resolve_public_address!(uri)
     end
 
     body_json = {
@@ -36,10 +40,12 @@ class SendTestWebhookRequestJob
       data: Submitters::SerializeForWebhook.call(submitter)
     }.to_json
 
-    Faraday.post(webhook_url.url, body_json,
-                 'Content-Type' => 'application/json',
-                 'User-Agent' => USER_AGENT,
-                 'X-Docuseal-Signature' => WebhookUrls::Signatures.sign(webhook_url.hmac_secret, body: body_json),
-                 **webhook_url.secret.to_h)
+    signature = WebhookUrls::Signatures.sign(webhook_url.hmac_secret, body: body_json)
+
+    DownloadUtils.conn(address:).post(webhook_url.url, body_json,
+                                      'Content-Type' => 'application/json',
+                                      'User-Agent' => USER_AGENT,
+                                      'X-Docuseal-Signature' => signature,
+                                      **webhook_url.secret.to_h)
   end
 end

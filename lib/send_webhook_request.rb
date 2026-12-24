@@ -15,19 +15,25 @@ module SendWebhookRequest
 
   def call(webhook_url, event_uuid:, event_type:, record:, data:, attempt: 0)
     uri = parse_uri(webhook_url.url)
+    address = nil
 
     if Docuseal.multitenant?
       raise HttpsError, 'Only HTTPS is allowed.' if (uri.scheme != 'https' || [443, nil].exclude?(uri.port)) &&
                                                     !AccountConfig.exists?(key: :allow_http,
                                                                            account_id: webhook_url.account_id)
       raise LocalhostError, "Can't send to localhost." if uri.host.in?(LOCALHOSTS)
+
+      # Hosted installations only: refuse names that resolve to a non-public address and
+      # connect to the address that was vetted. A self-hosted installation may deliver to
+      # its own network, so it is not restricted here.
+      address = resolve_public_address!(uri)
     end
 
     webhook_event = create_webhook_event(webhook_url, event_uuid:, event_type:, record:)
 
     return if AUTOMATED_RETRY_RANGE.cover?(attempt.to_i) && webhook_event&.status == 'success'
 
-    response = Faraday.post(uri) do |req|
+    response = DownloadUtils.conn(address:).post(uri) do |req|
       req.headers['Content-Type'] = 'application/json'
       req.headers['User-Agent'] = USER_AGENT
       req.headers.merge!(webhook_url.secret.to_h) if webhook_url.secret.present?
@@ -51,6 +57,12 @@ module SendWebhookRequest
     handle_error(webhook_event, attempt:, error_message: e.class.name.split('::').last)
   rescue Faraday::Error => e
     handle_error(webhook_event, attempt:, error_message: e.message&.truncate(100))
+  end
+
+  def resolve_public_address!(uri)
+    DownloadUtils.resolve_public_address!(uri.host, uri:)
+  rescue DownloadUtils::UnableToDownload, SocketError, Timeout::Error
+    raise LocalhostError, "Can't send to a non-public address."
   end
 
   def parse_uri(url)

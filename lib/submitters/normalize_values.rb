@@ -283,6 +283,8 @@ module Submitters
 
       raise InvalidDefaultValue, "File type '.#{extension}' is not allowed." if extension
 
+      DownloadUtils.validate_url!(url)
+
       cache_key = [account.id, url].join(':')
       checksum = CHECKSUM_CACHE_STORE.fetch(cache_key)
 

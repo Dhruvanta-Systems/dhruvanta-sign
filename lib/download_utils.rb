@@ -33,52 +33,172 @@ module DownloadUtils
 
   UnableToDownload = Class.new(StandardError)
 
-  MAX_SIZE = 100.megabytes
+  DEFAULT_MAX_SIZE = 100.megabytes
+  DEFAULT_DEADLINE = 60
+  DEFAULT_OPEN_TIMEOUT = 10
+  DEFAULT_READ_TIMEOUT = 20
+  MAX_REDIRECTS = 3
+  REDIRECT_STATUSES = [301, 302, 303, 307, 308].freeze
+
+  # Addresses a download may never connect to: loopback, private, shared (CGNAT),
+  # link-local (incl. cloud metadata 169.254.169.254), unspecified, documentation,
+  # benchmarking, multicast and reserved ranges.
+  BLOCKED_IPV4 = %w[
+    0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12
+    192.0.0.0/24 192.0.2.0/24 192.88.99.0/24 192.168.0.0/16 198.18.0.0/15
+    198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4
+  ].map { |cidr| IPAddr.new(cidr) }.freeze
+
+  # IPv6 is allow-listed: only global unicast (2000::/3) minus the ranges below.
+  # That excludes ::, ::1, fc00::/7, fe80::/10, fec0::/10 and ff00::/8.
+  # IPv4-mapped and IPv4-compatible addresses are unwrapped and checked as IPv4.
+  GLOBAL_UNICAST_IPV6 = IPAddr.new('2000::/3')
+  BLOCKED_IPV6 = %w[2001::/32 2001:db8::/32 2002::/16].map { |cidr| IPAddr.new(cidr) }.freeze
 
   module_function
 
+  # Limits are read on every call so an installation can tune them with the environment.
+  def max_size
+    ENV.fetch('DOWNLOAD_MAX_BYTES', DEFAULT_MAX_SIZE).to_i
+  end
+
+  def deadline_seconds
+    ENV.fetch('DOWNLOAD_DEADLINE_SECONDS', DEFAULT_DEADLINE).to_f
+  end
+
+  def open_timeout_seconds
+    ENV.fetch('DOWNLOAD_OPEN_TIMEOUT_SECONDS', DEFAULT_OPEN_TIMEOUT).to_f
+  end
+
+  def read_timeout_seconds
+    ENV.fetch('DOWNLOAD_READ_TIMEOUT_SECONDS', DEFAULT_READ_TIMEOUT).to_f
+  end
+
   def call(url, validate: Docuseal.multitenant?)
-    uri = begin
-      URI(url)
-    rescue URI::Error
-      Addressable::URI.parse(url).normalize
+    uri = parse_uri(url)
+    deadline = monotonic_now + deadline_seconds
+    redirects = 0
+
+    loop do
+      # Every hop is vetted again, and the vetted address is the one connected to.
+      address = validate_uri!(uri) if validate
+
+      resp, body = fetch(uri, address:, deadline:)
+
+      location = resp.headers['location'].presence if REDIRECT_STATUSES.include?(resp.status)
+
+      if location
+        raise UnableToDownload, "Error loading: #{uri}. Too many redirects." if (redirects += 1) > MAX_REDIRECTS
+
+        uri = parse_uri(URI.join(uri.to_s, location).to_s)
+
+        next
+      end
+
+      raise UnableToDownload, "Error loading: #{uri}" if resp.status >= 400
+
+      resp.env.body = body
+
+      return resp
+    end
+  rescue Faraday::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Timeout::Error, URI::Error,
+         Addressable::URI::InvalidURIError, IPAddr::Error => e
+    raise UnableToDownload, "Error loading: #{url}. #{e.class.name.split('::').last}"
+  end
+
+  # Vets a URL without fetching it. Use before anything that could answer for the URL
+  # without a download (a cache hit), so a cached URL is vetted like a new one.
+  def validate_url!(url)
+    validate_uri!(parse_uri(url))
+  rescue URI::Error, Addressable::URI::InvalidURIError, SocketError, SystemCallError, Timeout::Error,
+         IPAddr::Error => e
+    raise UnableToDownload, "Error loading: #{url}. #{e.class.name.split('::').last}"
+  end
+
+  def parse_uri(url)
+    URI(url.to_s)
+  rescue URI::Error
+    URI(Addressable::URI.parse(url.to_s).normalize.to_s)
+  end
+
+  # Returns the vetted address to connect to.
+  def validate_uri!(uri)
+    raise UnableToDownload, "Error loading: #{uri}. Only HTTPS is allowed." if uri.scheme != 'https' ||
+                                                                               [443, nil].exclude?(uri.port)
+    raise UnableToDownload, "Error loading: #{uri}. Can't download from localhost." if uri.host.in?(LOCALHOSTS)
+
+    resolve_public_address!(uri.host, uri:)
+  end
+
+  # Resolves the host once. Every resolved address must be public, otherwise the
+  # request is refused. The returned address is what the caller must connect to.
+  def resolve_public_address!(host, uri: host)
+    host = host.to_s.delete_prefix('[').delete_suffix(']').delete_suffix('.')
+    addresses = resolve(host)
+
+    raise UnableToDownload, "Error loading: #{uri}. Host could not be resolved." if addresses.empty?
+
+    unless addresses.all? { |address| public_address?(address) }
+      raise UnableToDownload, "Error loading: #{uri}. Can't download from a non-public address."
     end
 
-    validate_uri!(uri) if validate
+    addresses.find { |address| address.exclude?(':') } || addresses.first
+  end
+
+  def resolve(host)
+    Timeout.timeout(open_timeout_seconds) do
+      Addrinfo.getaddrinfo(host, nil, nil, :STREAM).map { |info| info.ip_address.to_s.split('%', 2).first }.uniq
+    end
+  end
+
+  def public_address?(value)
+    ip = IPAddr.new(value.to_s).native
+
+    if ip.ipv4?
+      BLOCKED_IPV4.none? { |range| range.include?(ip) }
+    else
+      GLOBAL_UNICAST_IPV6.include?(ip) && BLOCKED_IPV6.none? { |range| range.include?(ip) }
+    end
+  rescue IPAddr::Error
+    false
+  end
+
+  def fetch(uri, address:, deadline:)
+    remaining = deadline - monotonic_now
+
+    raise UnableToDownload, "Error loading: #{uri}. Timed out." if remaining <= 0
 
     body = ''.b
 
-    resp = conn(validate:).get(uri) do |req|
-      req.options.on_data = proc do |chunk, received_bytes, env|
-        if Docuseal.multitenant? &&
-           (env.response_headers['content-length'].to_i > MAX_SIZE || received_bytes > MAX_SIZE)
-          Rollbar.warning('File is too large') if defined?(Rollbar)
+    resp = conn(address:).get(uri) do |req|
+      req.options.open_timeout = [open_timeout_seconds, remaining].min
+      req.options.read_timeout = [read_timeout_seconds, remaining].min
 
+      req.options.on_data = proc do |chunk, received_bytes, env|
+        if env.response_headers['content-length'].to_i > max_size || received_bytes > max_size
           raise UnableToDownload, "Error loading: #{uri}. File is too large."
         end
+
+        raise UnableToDownload, "Error loading: #{uri}. Timed out." if monotonic_now > deadline
 
         body << chunk if env.status < 300
       end
     end
 
-    raise UnableToDownload, "Error loading: #{uri}" if resp.status >= 400
-
-    resp.env.body = body
-
-    resp
+    [resp, body]
   end
 
-  def validate_uri!(uri)
-    raise UnableToDownload, "Error loading: #{uri}. Only HTTPS is allowed." if uri.scheme != 'https' ||
-                                                                               [443, nil].exclude?(uri.port)
-    raise UnableToDownload, "Error loading: #{uri}. Can't download from localhost." if uri.host.in?(LOCALHOSTS)
-  end
-
-  def conn(validate: Docuseal.multitenant?)
+  # With an address, the socket connects to that address while the URL keeps the
+  # hostname, so SNI, certificate verification and the Host header stay on the name.
+  def conn(address: nil)
     Faraday.new do |faraday|
-      faraday.response :follow_redirects, callback: lambda { |_, new_env|
-        validate_uri!(new_env[:url]) if validate
-      }
+      faraday.adapter :net_http do |http|
+        http.ipaddr = address if address
+      end
     end
+  end
+
+  def monotonic_now
+    Process.clock_gettime(Process::CLOCK_MONOTONIC)
   end
 end
