@@ -10,13 +10,16 @@
         signer-facing layouts (form/embed/plain) already omit the lock. %>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <%= csrf_meta_tags %>
+    <% if signed_in? %>
+      <meta name="load-chunks">
+    <% end %>
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
     <% if ENV['ROLLBAR_CLIENT_TOKEN'] %>
       <meta name="rollbar-token" content="<%= ENV.fetch('ROLLBAR_CLIENT_TOKEN', nil) %>">
-      <%= javascript_pack_tag 'rollbar', 'application', defer: true %>
+      <%= javascript_pack_tag 'rollbar', 'application', defer: true, data: { turbo_track: turbo_native_app? ? nil : 'reload' } %>
     <% else %>
-      <%= javascript_pack_tag 'application', defer: true %>
+      <%= javascript_pack_tag 'application', defer: true, data: { turbo_track: turbo_native_app? ? nil : 'reload' } %>
     <% end %>
     <% if canonical_url = content_for(:canonical_url) %>
       <link href="<%= canonical_url %>" rel="canonical">

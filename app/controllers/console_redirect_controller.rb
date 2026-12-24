@@ -5,6 +5,10 @@ class ConsoleRedirectController < ApplicationController
   skip_authorization_check
 
   def index
+    if request.headers['X-Turbo-Request-Id'].present?
+      return render(html: helpers.tag.meta(name: 'turbo-visit-control', content: 'reload'))
+    end
+
     unless Docuseal.multitenant?
       return redirect_to(new_user_session_path(redir: settings_subscriptions_path)) if true_user.blank?
 

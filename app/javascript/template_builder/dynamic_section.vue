@@ -19,6 +19,7 @@
         dir="auto"
         :class="section.classList.value"
         :style="section.style.cssText"
+        @keydown.capture="onEditorKeyDownCapture"
       />
     </div>
     <input
@@ -33,7 +34,7 @@
       :to="container"
     >
       <div
-        v-if="areaToolbarCoords && selectedField && selectedArea && !isAreaDrag"
+        v-if="areaToolbarCoords && selectedField && selectedArea && selectedAreasRef.value.length < 2 && !isAreaDrag"
         class="absolute z-10"
         :style="{ left: areaToolbarCoords.left + 'px', top: areaToolbarCoords.top + 'px' }"
       >
@@ -110,19 +111,28 @@
         @set-draw="$emit('set-draw', $event)"
         @save="save"
       />
+      <SelectionContextMenu
+        v-else-if="contextMenu && contextMenu.areas"
+        :context-menu="contextMenu"
+        :editable="editable"
+        :template="template"
+        :with-align="false"
+        :with-resize="false"
+        :with-copy="false"
+        @delete="onSelectionContextMenuDelete"
+        @close="closeContextMenu"
+      />
     </Teleport>
   </div>
 </template>
 
 <script>
-import { shallowRef } from 'vue'
+import { shallowRef, defineAsyncComponent } from 'vue'
 import { DOMSerializer, Fragment } from '@tiptap/pm/model'
 import { Selection, TextSelection } from '@tiptap/pm/state'
 import { findTable, CellSelection } from '@tiptap/pm/tables'
 import { v4 } from 'uuid'
 import { IconPlus, IconX } from '@tabler/icons-vue'
-import FieldContextMenu from './field_context_menu.vue'
-import AreaTitle from './area_title.vue'
 import DynamicMenu from './dynamic_menu.vue'
 import DynamicInsertMenu from './dynamic_insert_menu.vue'
 import DynamicBlockMenu from './dynamic_block_menu.vue'
@@ -134,8 +144,9 @@ export default {
     DynamicMenu,
     DynamicInsertMenu,
     DynamicBlockMenu,
-    FieldContextMenu,
-    AreaTitle,
+    FieldContextMenu: defineAsyncComponent(() => import(/* webpackChunkName: "builder-components" */ './field_context_menu')),
+    SelectionContextMenu: defineAsyncComponent(() => import(/* webpackChunkName: "builder-components" */ './selection_context_menu')),
+    AreaTitle: defineAsyncComponent(() => import(/* webpackChunkName: "builder-components" */ './area_title')),
     IconPlus,
     IconX
   },
@@ -325,6 +336,7 @@ export default {
         findFieldArea: (areaUuid) => this.fieldAreaIndex[areaUuid],
         getZoom: () => this.zoom,
         onAreaContextMenu: this.onAreaContextMenu,
+        onAreaToggle: this.closeContextMenu,
         onAreaResize: this.onAreaResize,
         onAreaDragStart: this.onAreaDragStart
       },
@@ -732,10 +744,18 @@ export default {
       this.isAreaDrag = true
     },
     onAreaContextMenu (area, e) {
-      this.contextMenu = {
-        x: e.clientX,
-        y: e.clientY,
-        areaUuid: area.uuid
+      if (this.selectedAreasRef.value.length >= 2) {
+        this.contextMenu = {
+          x: e.clientX,
+          y: e.clientY,
+          areas: this.selectedAreasRef.value
+        }
+      } else {
+        this.contextMenu = {
+          x: e.clientX,
+          y: e.clientY,
+          areaUuid: area.uuid
+        }
       }
     },
     deselectArea () {
@@ -747,6 +767,14 @@ export default {
     },
     onEditorMouseLeave () {
       this.cursorHighlightCoords = null
+    },
+    onEditorKeyDownCapture (event) {
+      if (['Backspace', 'Delete'].includes(event.key) && this.editable && this.selectedAreasRef.value.length > 1) {
+        event.preventDefault()
+        event.stopPropagation()
+
+        this.removeSelectedAreas()
+      }
     },
     onEditorKeyDown (event) {
       if (event.key === 'Escape') {
@@ -977,6 +1005,17 @@ export default {
 
       this.closeContextMenu()
       this.deselectArea()
+    },
+    removeSelectedAreas () {
+      const selectedAreas = [...this.selectedAreasRef.value]
+
+      selectedAreas.forEach((area) => this.removeArea(area))
+
+      this.deselectArea()
+    },
+    onSelectionContextMenuDelete () {
+      this.removeSelectedAreas()
+      this.closeContextMenu()
     },
     onRemoveSelectedArea () {
       this.removeArea(this.selectedArea)
