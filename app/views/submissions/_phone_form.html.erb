@@ -57,6 +57,7 @@
     <%= render 'send_sms', f:, checked: true %>
     <%= render 'extra_phone_fields', f: %>
   </div>
+  <%= render 'shared/sender_notice' %>
   <div class="form-control mt-4">
     <%= f.button class: 'base-button' do %>
       <toggle-on-checked data-names="send_email send_sms">
