@@ -30,6 +30,19 @@ module OperatorNotice
     url if url.match?(%r{\Ahttps://[^\s/]+(/\S*)?\z})
   end
 
+  FOOTER_LINKS = 3
+
+  # FOOTER_LINK_1_LABEL and FOOTER_LINK_1_URL (https), up to _3_: links at the foot of the
+  # signed-in pages. A link needs both.
+  def footer_links
+    (1..FOOTER_LINKS).filter_map do |number|
+      label = ENV["FOOTER_LINK_#{number}_LABEL"].to_s.squish.presence
+      url = https_url(ENV.fetch("FOOTER_LINK_#{number}_URL", nil))
+
+      [label, url] if label && url
+    end
+  end
+
   # A browser confirmation is plain text, so the address is written out.
   def confirmation(question, prefix = 'DELETE_NOTICE')
     return question unless text(prefix)
