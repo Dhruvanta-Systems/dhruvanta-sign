@@ -38,7 +38,15 @@ module FilenameUtils
     base = slug_part(File.basename(name, File.extname(name))).gsub(/\A[.-]+|[.-]+\z/, '')
     base = FALLBACK_NAME if base.empty?
 
-    extension.empty? ? base : "#{base}.#{extension}"
+    disarm(extension.empty? ? base : "#{base}.#{extension}")
+  end
+
+  # Converting can turn a look-alike ("x.éxe", full width letters) into an extension that
+  # is refused under its real spelling, so the converted name is checked again.
+  def disarm(name)
+    name = name.sub(/\.(?=[^.]*\z)/, '-') while dangerous_extension(name)
+
+    name
   end
 
   def slug_part(text)

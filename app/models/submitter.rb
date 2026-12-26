@@ -73,6 +73,7 @@ class Submitter < ApplicationRecord
   before_validation :set_template_id, on: :create
 
   after_destroy :anonymize_email_events, if: -> { Docuseal.multitenant? }
+  after_destroy :delete_template_email_events, unless: -> { Docuseal.multitenant? }
 
   def status
     if declined_at?
@@ -130,6 +131,15 @@ class Submitter < ApplicationRecord
 
   def set_template_id
     self.template_id = submission&.template_id
+  end
+
+  # The shared-link code e-mail is recorded on the template (there is no submitter yet), so
+  # it goes with the last submitter of that template who has the address.
+  def delete_template_email_events
+    return if email.blank? || template_id.blank?
+    return if Submitter.exists?(template_id:, email:)
+
+    EmailEvent.where(emailable_type: 'Template', emailable_id: template_id, email:).delete_all
   end
 
   def anonymize_email_events
