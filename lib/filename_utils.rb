@@ -19,11 +19,11 @@ module FilenameUtils
     ActiveStorage::Filename.wrap(filename).sanitized[DANGEROUS_EXTENSIONS_REGEXP, 1]&.downcase
   end
 
-  # The name used in a download URL. In hosted mode a URL path must stay plain ASCII
-  # (a gateway can refuse any percent-escape), so the name becomes a slug and the
-  # real name travels in Content-Disposition. Stock mode keeps the name as is.
+  # The name used in a download URL. In hosted mode, or with ASCII_DOWNLOAD_NAMES=true, a
+  # URL path must stay plain ASCII (a gateway can refuse any percent-escape), so the name
+  # becomes a slug and the real name travels in Content-Disposition. Otherwise it is kept.
   def url_filename(filename)
-    Extensions.hosted? ? ascii_slug(filename) : filename
+    Extensions.hosted? || ENV['ASCII_DOWNLOAD_NAMES'] == 'true' ? ascii_slug(filename) : filename
   end
 
   FALLBACK_NAME = 'file'

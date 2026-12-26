@@ -44,6 +44,12 @@ describe FilenameUtils do
   end
 
   describe '.url_filename' do
+    it 'is plain with ASCII_DOWNLOAD_NAMES=true, without hosted mode' do
+      with_env('HOSTED_MODE' => nil, 'ASCII_DOWNLOAD_NAMES' => 'true') do
+        expect(described_class.url_filename('My Contract.pdf')).to eq('my-contract.pdf')
+      end
+    end
+
     it 'is the slug in hosted mode' do
       with_env('HOSTED_MODE' => 'true') { expect(described_class.url_filename('My Contract.pdf')).to eq('my-contract.pdf') }
     end

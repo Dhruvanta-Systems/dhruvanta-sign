@@ -39,7 +39,14 @@ class DashboardController < ApplicationController
 
   def maybe_render_landing
     return if signed_in?
+    return redirect_to(oidc_start_path(return_to: dashboard_index_path)) if sign_in_first?
 
     render 'pages/landing'
+  end
+
+  # With external sign-in a signed-out person who opens the dashboard wants to sign in. The root path
+  # keeps the landing page: people arrive there after signing out.
+  def sign_in_first?
+    Extensions.external_auth? && request.path == dashboard_index_path
   end
 end
