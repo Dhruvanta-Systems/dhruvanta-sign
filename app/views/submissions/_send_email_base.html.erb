@@ -35,6 +35,8 @@
         </p>
       </div>
     </div>
+  <% elsif Accounts.mail_undeliverable?(current_account) %>
+    <p class="alert my-4"><%= t('no_email_was_sent_copy_the_link') %></p>
   <% end %>
 </div>
 <% config = AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY) %>

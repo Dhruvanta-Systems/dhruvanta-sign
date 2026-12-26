@@ -194,6 +194,11 @@ en: &en
   document_has_been_signed_already: Document has been signed already
   form_has_been_submitted_already: Form has been submitted already
   send_copy_to_email: Send copy to Email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Sending
   resubmit: Resubmit
   form_has_been_deleted_by_html: 'Form has been deleted by <span class="font-semibold">%{name}</span>.'
@@ -1360,6 +1365,11 @@ es: &es
   document_has_been_signed_already: 'El documento ya ha sido firmado'
   form_has_been_submitted_already: El formulario ya ha sido enviado
   send_copy_to_email: Enviar copia a Correo electrónico
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Enviando
   resubmit: Reenviar
   or: o
@@ -2535,6 +2545,11 @@ it: &it
   document_has_been_signed_already: 'Il documento è già stato firmato'
   form_has_been_submitted_already: Il modulo è già stato inviato
   send_copy_to_email: Invia copia via email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Inviando
   resubmit: Reinvia
   or: o
@@ -3696,6 +3711,11 @@ fr: &fr
   document_has_been_signed_already: Le document a déjà été signé
   form_has_been_submitted_already: Le formulaire a déjà été soumis
   send_copy_to_email: Envoyer une copie par e‑mail
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Envoi en cours
   resubmit: Soumettre à nouveau
   or: ou
@@ -4867,6 +4887,11 @@ pt: &pt
   document_has_been_signed_already: 'O documento já foi assinado'
   form_has_been_submitted_already: O formulário já foi submetido
   send_copy_to_email: Enviar cópia para Email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Enviando
   resubmit: Reenviar
   or: ou
@@ -6039,6 +6064,11 @@ de: &de
   document_has_been_signed_already: Das Dokument wurde bereits unterschrieben
   form_has_been_submitted_already: Das Formular wurde bereits eingereicht
   send_copy_to_email: Kopie per E-Mail senden
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Wird gesendet
   resubmit: Erneut einreichen
   form_has_been_deleted_by_html: 'Das Formular wurde von <span class="font-semibold">%{name}</span> gelöscht.'
@@ -7092,6 +7122,11 @@ pl:
   form_has_been_submitted_already: Formularz został już przesłany
   re_send_email: Wyślij wiadomość e-mail ponownie
   send_copy_to_email: Wyślij kopię na Email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Wysyłanie
   resubmit: Prześlij ponownie
   or: lub
@@ -7235,6 +7270,11 @@ uk:
   form_has_been_submitted_already: Форма вже була подана
   re_send_email: Надіслати e-mail знову
   send_copy_to_email: Надіслати копію на Email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Надсилання
   resubmit: Подати знову
   or: або
@@ -7378,6 +7418,11 @@ cs:
   form_has_been_submitted_already: Formulář již byl odeslán
   re_send_email: Znovu odeslat e-mail
   send_copy_to_email: Odeslat kopii na Email
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Odesílání
   resubmit: Odeslat znovu
   or: nebo
@@ -7507,6 +7552,11 @@ he:
   form_has_been_submitted_already: הטופס כבר נשלח
   re_send_email: שלח דוא"ל שוב
   send_copy_to_email: שלח עותק לדוא"ל
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: שולח
   resubmit: שלח מחדש
   or: או
@@ -7744,6 +7794,11 @@ nl: &nl
   document_has_been_signed_already: Document is al ondertekend
   form_has_been_submitted_already: Formulier is al ingediend
   send_copy_to_email: Kopie naar e-mail verzenden
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: Verzenden
   resubmit: Opnieuw indienen
   form_has_been_deleted_by_html: Formulier is verwijderd door <span class="font-semibold">%{name}</span>.
@@ -8779,6 +8834,11 @@ ar:
   form_has_been_submitted_already: تم تقديم الاستمارة بالفعل
   re_send_email: إعادة إرسال البريد الإلكتروني
   send_copy_to_email: إرسال نسخة إلى البريد الإلكتروني
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: جارٍ الإرسال
   resubmit: إعادة التقديم
   form_has_been_deleted_by_html: 'تم حذف الاستمارة بواسطة <span class="font-semibold">%{name}</span>.'
@@ -8894,6 +8954,11 @@ ko:
   form_has_been_submitted_already: 양식이 이미 제출되었습니다.
   re_send_email: 이메일 다시 보내기
   send_copy_to_email: 이메일로 사본 보내기
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: 전송 중
   resubmit: 다시 제출
   form_has_been_deleted_by_html: '<span class="font-semibold">%{name}</span>에 의해 양식이 삭제되었습니다.'
@@ -9009,6 +9074,11 @@ ja:
   form_has_been_submitted_already: フォームはすでに送信されています
   re_send_email: メールを再度送信
   send_copy_to_email: メールにコピーを送信
+  no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
+  this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
+  the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
+  user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
+  invitation_created_no_email_was_sent: "The invitation was created. No email was sent. Send this sign-in link to the invited person yourself: %{link}"
   sending: 送信中
   resubmit: 再送信
   form_has_been_deleted_by_html: '<span class="font-semibold">%{name}</span> によりフォームが削除されました。'

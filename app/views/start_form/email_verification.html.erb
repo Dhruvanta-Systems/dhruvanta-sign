@@ -23,7 +23,11 @@
       </div>
     </div>
     <div>
-      <%= t('we_sent_a_one_time_verification_code_to_your_email_address_please_enter_the_code_below_to_continue') %>
+      <% if !SignerOtp.provider? && Accounts.mail_undeliverable?(@template.account) %>
+        <%= t('the_code_cannot_be_sent_by_email') %>
+      <% else %>
+        <%= t('we_sent_a_one_time_verification_code_to_your_email_address_please_enter_the_code_below_to_continue') %>
+      <% end %>
     </div>
     <%= form_for '', url: @resubmit_submitter ? resubmit_form_path : start_form_path(@template.slug, lang: params[:lang].presence), method: :put, html: { class: 'space-y-4', id: 'code_form' } do |f| %>
       <div dir="auto" class="form-control !mt-0">

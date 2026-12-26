@@ -9,6 +9,11 @@ class SubmittersSendEmailController < ApplicationController
   def create
     authorize!(:update, @submitter)
 
+    if Accounts.mail_undeliverable?(current_account)
+      return redirect_back(fallback_location: submission_path(@submitter.submission),
+                           alert: I18n.t('no_email_was_sent_copy_the_link'))
+    end
+
     if Docuseal.multitenant? && SubmissionEvent.exists?(submitter: @submitter,
                                                         event_type: 'send_email',
                                                         created_at: 10.hours.ago..Time.current)

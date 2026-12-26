@@ -11,6 +11,9 @@ class PasswordsController < Devise::PasswordsController
   end
 
   def create
+    # Said before any account is looked up, so it tells nothing about who has one.
+    return redirect_to new_session_path(resource_name), alert: I18n.t('this_installation_cannot_send_email') if Accounts.mail_undeliverable?(nil)
+
     super do |resource|
       resource.errors.clear unless Docuseal.multitenant?
     end

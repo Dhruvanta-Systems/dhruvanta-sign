@@ -446,7 +446,10 @@ module Submissions
         )
 
       submitter.sent_at =
-        submitter.preferences['send_email'] != false && email.present? && is_order_sent ? Time.current : nil
+        if submitter.preferences['send_email'] != false && email.present? && is_order_sent &&
+           !Accounts.mail_undeliverable?(user.account)
+          Time.current
+        end
 
       assign_completed_attributes(submitter) if submitter.completed_at?
 

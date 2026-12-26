@@ -22,6 +22,7 @@ class SubmissionsBulkSendController < ApplicationController
     Submissions.send_signature_requests(result[:submissions]) if params[:send_email] != 'false'
     notice = "#{result[:submissions].size} submissions created."
     notice += " #{result[:errors].size} rows skipped." if result[:errors].any?
+    notice += " #{I18n.t('no_email_was_sent_copy_the_link')}" if Accounts.mail_undeliverable?(current_account)
     redirect_to template_path(@template), notice:
   end
 

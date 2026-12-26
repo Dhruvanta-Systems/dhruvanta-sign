@@ -64,9 +64,7 @@ class UsersController < ApplicationController
     @user.role = User::ADMIN_ROLE unless role_valid?(@user.role)
 
     if @user.save
-      UserMailer.invitation_email(@user).deliver_later!
-
-      redirect_back fallback_location: settings_users_path, notice: I18n.t('user_has_been_invited')
+      redirect_back fallback_location: settings_users_path, notice: invite_new_user(@user)
     else
       render turbo_stream: turbo_stream.replace(:modal, template: 'users/new'), status: :unprocessable_content
     end
@@ -114,6 +112,16 @@ class UsersController < ApplicationController
   end
 
   private
+
+  def invite_new_user(user)
+    if Accounts.mail_undeliverable?(current_account)
+      return I18n.t('user_added_no_email_was_sent', link: new_user_session_url)
+    end
+
+    UserMailer.invitation_email(user).deliver_later!
+
+    I18n.t('user_has_been_invited')
+  end
 
   def role_valid?(role)
     User::ROLES.include?(role)

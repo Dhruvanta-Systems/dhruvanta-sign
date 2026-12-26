@@ -30,6 +30,11 @@ class SubmitFormEmail2fasController < ApplicationController
   end
 
   def update
+    if !SignerOtp.provider? && Accounts.mail_undeliverable?(@submitter.account)
+      return redirect_to submit_form_path(@submitter.slug, status: :error, lang:),
+                         alert: I18n.t(:the_code_cannot_be_sent_by_email)
+    end
+
     if @submitter.submission_events.where(event_type: 'send_2fa_email').exists?(created_at: 15.seconds.ago..)
       return redirect_to submit_form_path(@submitter.slug, status: :error, lang:), alert: I18n.t(:rate_limit_exceeded)
     end
