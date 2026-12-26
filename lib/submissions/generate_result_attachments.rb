@@ -1014,14 +1014,14 @@ module Submissions
     end
 
     def sign_reason(name)
-      format(SIGN_REASON, name:)
+      Docuseal.signature_reason(format(SIGN_REASON, name:))
     end
 
     def single_sign_reason(submitter)
       signers = submitter.submission.submitters.reject(&:viewer?)
                          .sort_by(&:completed_at).map { |s| s.email || s.name || s.phone }
 
-      format(SIGN_REASON, name: signers.reverse.join(', '))
+      Docuseal.signature_reason(format(SIGN_REASON, name: signers.reverse.join(', ')))
     end
 
     def fetch_sign_reason(submitter)

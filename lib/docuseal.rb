@@ -115,6 +115,14 @@ module Docuseal
     texts.merge(support_description: texts[:support_description].to_s.gsub(SUPPORT_EMAIL, support_email))
   end
 
+  SIGNATURE_REASON_LIMIT = 200
+
+  # SIGNATURE_REASON replaces the reason written inside PDF signatures made from now on:
+  # plain text, cut at SIGNATURE_REASON_LIMIT characters. Signed files never change.
+  def signature_reason(default)
+    ENV['SIGNATURE_REASON'].to_s.squish.first(SIGNATURE_REASON_LIMIT).presence || default
+  end
+
   def multitenant?
     ENV['MULTITENANT'] == 'true'
   end
