@@ -76,6 +76,8 @@ class Template < ApplicationRecord
            class_name: 'ActiveStorage::Attachment', dependent: :destroy, as: :record, inverse_of: :record
 
   has_many :submissions, dependent: :destroy
+  # The code e-mails of a shared link are recorded on the template, with the signer's address.
+  has_many :email_events, as: :emailable, dependent: (Docuseal.multitenant? ? nil : :destroy)
   has_many :template_sharings, dependent: :destroy
   has_many :template_accesses, dependent: :destroy
   has_many :template_versions, dependent: :destroy

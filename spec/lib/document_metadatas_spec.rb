@@ -21,13 +21,25 @@ describe DocumentMetadatas do
     expect(stored_text(account.id)).to be_empty
   end
 
-  it 'leaves the same document of another account alone' do
+  it 'leaves the text of another account that holds its own copy of the file' do
     other = create(:account)
-    described_class.find_or_create_for_document(document, account_id: other.id)
+    copy = create(:template, account: other, author: create(:user, account: other)).documents_attachments.first
+    described_class.find_or_create_for_document(copy, account_id: other.id)
 
     template.destroy!
 
     expect(stored_text(other.id).count).to eq(1)
+  end
+
+  it 'removes the text stored by an account the template was shared with' do
+    other = create(:account)
+    TemplateSharing.find_or_create_by!(template:, account: other, ability: :manage)
+    described_class.find_or_create_for_document(document, account_id: other.id)
+
+    template.destroy!
+
+    expect(stored_text(other.id)).to be_empty
+    expect(stored_text(account.id)).to be_empty
   end
 
   it 'builds the text again when another copy of the file is opened' do
