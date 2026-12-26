@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "pg_catalog.plpgsql"
@@ -586,6 +586,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
     t.index ["slug"], name: "index_templates_on_slug", unique: true
   end
 
+  create_table "terms_acceptances", force: :cascade do |t|
+    t.datetime "accepted_at", null: false
+    t.bigint "user_id", null: false
+    t.string "version", null: false
+    t.index ["user_id", "version"], name: "index_terms_acceptances_on_user_id_and_version", unique: true
+  end
+
   create_table "user_configs", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key", null: false
@@ -737,6 +744,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
   add_foreign_key "templates", "accounts"
   add_foreign_key "templates", "template_folders", column: "folder_id"
   add_foreign_key "templates", "users", column: "author_id"
+  add_foreign_key "terms_acceptances", "users"
   add_foreign_key "user_configs", "users"
   add_foreign_key "users", "accounts"
   add_foreign_key "webhook_urls", "accounts"

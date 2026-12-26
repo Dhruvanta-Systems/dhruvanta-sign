@@ -81,6 +81,7 @@ class User < ApplicationRecord
   has_many :access_tokens, dependent: :destroy
   has_many :oidc_sessions, dependent: :delete_all
   has_many :mcp_tokens, dependent: :destroy
+  has_many :terms_acceptances, dependent: :delete_all
   has_many :templates, dependent: :destroy, foreign_key: :author_id, inverse_of: :author
   has_many :template_folders, dependent: :destroy, foreign_key: :author_id, inverse_of: :author
   has_many :user_configs, dependent: :destroy
