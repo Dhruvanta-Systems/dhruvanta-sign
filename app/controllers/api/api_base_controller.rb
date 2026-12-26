@@ -17,6 +17,7 @@ module Api
     before_action :authenticate_service_client!, if: :service_jwt_request?
     before_action :enforce_oidc_session, if: -> { Extensions.external_auth? && !service_jwt_request? }
     before_action :authenticate_user!
+    before_action :require_terms_acceptance, if: -> { TermsOfUse.version && !service_jwt_request? }
     check_authorization
 
     rescue_from Params::BaseValidator::InvalidParameterError do |e|
@@ -123,6 +124,15 @@ module Api
 
       sign_out(:user)
       render json: { error: 'Not authenticated' }, status: :unauthorized
+    end
+
+    # The accept step (see TermsOfUse): reading and deleting stay open. A service identity is
+    # not a person and is not asked.
+    def require_terms_acceptance
+      return if request.get? || request.head? || request.delete? || !TermsOfUse.pending?(current_user)
+
+      render json: { error: 'Accept the terms of use in the web app first.', code: TermsOfUse::ERROR_CODE },
+             status: :forbidden
     end
 
     # Another service calling with a bearer JWT (see ServiceAuth::ApiClients). Only when
