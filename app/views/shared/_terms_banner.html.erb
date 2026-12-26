@@ -1,0 +1,5 @@
+<% if TermsOfUse.version && signed_in? && terms_pending? && controller_path != 'terms_acceptances' %>
+  <p id="terms_banner" class="max-w-6xl mx-auto px-4 py-2 text-sm text-center">
+    <a href="<%= terms_acceptance_path(return_to: request.fullpath) %>" class="link" data-turbo-frame="_top"><%= t('accept_the_terms_to_continue') %></a>
+  </p>
+<% end %>

@@ -47,7 +47,7 @@ class SetupController < ApplicationController
 
       sign_in(@user)
 
-      redirect_to newsletter_path
+      redirect_to Docuseal.newsletter_url ? newsletter_path : root_path
     else
       render :index, status: :unprocessable_content
     end

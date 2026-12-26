@@ -1,0 +1,8 @@
+<% if SigningNotice.text %>
+  <p id="signing_notice" class="max-w-3xl mx-auto px-4 py-2 text-sm text-center">
+    <%= SigningNotice.text %>
+    <% if SigningNotice.link_url %>
+      <a href="<%= SigningNotice.link_url %>" class="link" target="_blank" rel="noopener noreferrer"><%= SigningNotice.link_label %></a>
+    <% end %>
+  </p>
+<% end %>

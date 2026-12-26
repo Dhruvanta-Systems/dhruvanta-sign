@@ -17,6 +17,7 @@
   <div id="scrollbox">
     <div id="sr_only_content"></div>
     <div class="mx-auto block pb-72" style="max-width: 1000px">
+      <%= render 'shared/signing_notice' %>
       <%# flex block w-full sticky top-0 z-50 space-x-2 items-center bg-yellow-100 p-2 border-y border-yellow-200 transition-transform duration-300 %>
       <%= banner_html || capture do %>
         <%= render('submit_form/banner') %>

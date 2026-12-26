@@ -150,8 +150,14 @@ module Accounts
     return true if Extensions.hosted? # mail goes to the notifier, not to a per-account SMTP server
     return true if Rails.env.development?
     return true if ENV['SMTP_ADDRESS'].present?
+    return true if ENV['MAIL_API_ENABLED'].to_s.casecmp?('true') # the HTTP mail API delivery method
 
     EncryptedConfig.exists?(key: EncryptedConfig::EMAIL_SMTP_KEY)
+  end
+
+  # No mail can leave: nothing may be recorded or shown as sent.
+  def mail_undeliverable?(account)
+    !can_send_emails?(account)
   end
 
   def can_send_invitation_emails?(_account)

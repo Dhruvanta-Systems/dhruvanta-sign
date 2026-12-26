@@ -12,6 +12,11 @@ class SubmissionsResendEmailController < ApplicationController
   before_action -> { Extensions::Gate.check_send!(current_account) }, only: :create
 
   def create
+    if Accounts.mail_undeliverable?(current_account)
+      return redirect_back(fallback_location: submission_path(@submission),
+                           alert: I18n.t('no_email_was_sent_copy_the_link'))
+    end
+
     submitters = @submission.submitters.reject(&:completed_at?).select { |s| s.email.present? && !s.declined_at? }
 
     if Docuseal.multitenant?

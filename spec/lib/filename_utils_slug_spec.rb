@@ -43,7 +43,21 @@ describe FilenameUtils do
     end
   end
 
+  describe '.ascii_slug of a look-alike extension' do
+    it 'never produces a dangerous one' do
+      ["x.\u00e9xe", "x.\uff45\uff58\uff45", "setup.\u00e9xe.\u00e9xe"].each do |name|
+        expect(described_class.dangerous_extension(described_class.ascii_slug(name))).to be_nil
+      end
+    end
+  end
+
   describe '.url_filename' do
+    it 'is plain with ASCII_DOWNLOAD_NAMES=true, without hosted mode' do
+      with_env('HOSTED_MODE' => nil, 'ASCII_DOWNLOAD_NAMES' => 'true') do
+        expect(described_class.url_filename('My Contract.pdf')).to eq('my-contract.pdf')
+      end
+    end
+
     it 'is the slug in hosted mode' do
       with_env('HOSTED_MODE' => 'true') { expect(described_class.url_filename('My Contract.pdf')).to eq('my-contract.pdf') }
     end

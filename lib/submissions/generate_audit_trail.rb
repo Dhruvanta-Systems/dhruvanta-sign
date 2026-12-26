@@ -545,7 +545,7 @@ module Submissions
     end
 
     def sign_reason
-      'Signed with DocuSeal.com'
+      Docuseal.signature_reason('Signed with DocuSeal.com')
     end
 
     def select_attachments(submitter)

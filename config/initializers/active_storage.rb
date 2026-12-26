@@ -5,6 +5,10 @@ ActiveSupport.on_load(:active_storage_attachment) do
 
   has_many_attached :preview_images
 
+  # The search text of a document is a cache keyed by its checksum: it must not outlive the document.
+  # Another copy of the same file rebuilds it when it is opened.
+  after_destroy :delete_document_text
+
   def self.service_url_time
     return unless Docuseal.multitenant?
 
@@ -19,6 +23,20 @@ ActiveSupport.on_load(:active_storage_attachment) do
 
   def signed_key
     @signed_key ||= ApplicationRecord.signed_id_verifier.generate([id, uuid], expires_in: 6.hours, purpose: :attachment)
+  end
+
+  # The text is stored under the account that opened the document, which is not always the
+  # account that owns the file (a shared template). So once no attachment holds this file,
+  # every account's text goes; until then only the owner's does.
+  def delete_document_text
+    checksum = blob&.checksum
+    return if checksum.blank?
+
+    texts = DocumentMetadata.where(blob_checksum: checksum)
+
+    texts = texts.where(account_id: record.try(:account_id)) if ActiveStorage::Attachment.joins(:blob).exists?(blob: { checksum: })
+
+    texts.delete_all
   end
 end
 

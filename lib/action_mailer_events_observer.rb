@@ -4,6 +4,9 @@ module ActionMailerEventsObserver
   module_function
 
   def delivered_email(mail)
+    # In production the test adapter is where mail goes when none is configured: nothing was sent.
+    return if Rails.env.production? && mail.delivery_method.is_a?(Mail::TestMailer)
+
     data = mail.instance_variable_get(:@message_metadata)
 
     return if data.blank?

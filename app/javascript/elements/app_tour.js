@@ -166,7 +166,7 @@ export default class extends HTMLElement {
           align: 'start'
         }
       }
-    ].filter((step) => document.querySelector(step.element)))
+    ].filter((step) => step.popover.description && document.querySelector(step.element)))
 
     this.driverObj.drive()
   }

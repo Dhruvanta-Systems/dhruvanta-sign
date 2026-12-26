@@ -17,6 +17,20 @@ describe 'OpenID Connect sign-in', :oidc do
     User.find_by!(sso_subject: fake.subject)
   end
 
+  describe 'a signed-out visitor' do
+    it 'is sent to sign in from the dashboard, and back to it afterwards' do
+      get '/dashboard'
+
+      expect(response).to redirect_to('/auth/oidc/start?return_to=%2Fdashboard')
+    end
+
+    it 'still sees the landing page at the root, where people arrive after signing out' do
+      get '/'
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   describe 'a good sign-in' do
     it 'signs a new person in, binds the user to (issuer, sub) and opens a registry row' do
       oidc_sign_in

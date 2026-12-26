@@ -90,6 +90,7 @@ Rails.application.routes.draw do
 
   resources :verify_pdf_signature, only: %i[create]
   resource :mfa_setup, only: %i[show new edit create destroy], controller: 'mfa_setup' unless external_auth
+  resource :terms_acceptance, only: %i[show create], path: 'accept_terms'
   resources :account_configs, only: %i[create destroy]
   resources :account_custom_fields, only: %i[create]
   resources :user_configs, only: %i[create]
@@ -99,7 +100,7 @@ Rails.application.routes.draw do
   resources :analytics, only: %i[index]
   resources :search, only: %i[index]
   resources :setup, only: %i[index create] unless external_auth
-  resource :newsletter, only: %i[show update]
+  resource :newsletter, only: %i[show update] if Docuseal.newsletter_url
   # With external sign-in people are not created or invited here (and have no local
   # password to reset); they appear on first sign-in.
   resources :users, only: external_auth ? %i[edit update destroy] : %i[new create edit update destroy] do

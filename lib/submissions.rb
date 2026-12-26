@@ -116,6 +116,7 @@ module Submissions
     preferences = Submitters.normalize_preferences(user.account, user, params)
 
     expire_at = params[:expire_at].presence || Templates.build_default_expire_at(template)
+    mark_as_sent &&= !Accounts.mail_undeliverable?(user.account)
 
     parse_emails(emails, user).uniq.map do |email|
       submission = template.submissions.new(created_by_user: user,

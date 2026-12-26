@@ -1,0 +1,8 @@
+<% if OperatorNotice.text('SENDER_NOTICE') %>
+  <p class="sender-notice text-sm text-center mt-2">
+    <%= OperatorNotice.text('SENDER_NOTICE') %>
+    <% if OperatorNotice.link_url('SENDER_NOTICE') %>
+      <a href="<%= OperatorNotice.link_url('SENDER_NOTICE') %>" class="link" target="_blank" rel="noopener noreferrer"><%= OperatorNotice.link_label('SENDER_NOTICE') %></a>
+    <% end %>
+  </p>
+<% end %>

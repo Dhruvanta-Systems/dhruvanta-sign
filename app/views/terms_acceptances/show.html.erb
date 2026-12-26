@@ -1,0 +1,29 @@
+<%# A form inside a modal that was sent here must load this as a whole page. %>
+<% content_for(:head) do %>
+  <meta name="turbo-visit-control" content="reload">
+<% end %>
+<div id="terms_acceptance" class="max-w-md mx-auto px-4 mt-16 space-y-4">
+  <h1 class="text-2xl font-bold"><%= t('terms_of_use') %></h1>
+  <p><%= t('accept_the_terms_to_continue') %></p>
+  <p class="flex flex-wrap gap-4">
+    <% if TermsOfUse.url %>
+      <a href="<%= TermsOfUse.url %>" class="link" target="_blank" rel="noopener noreferrer"><%= t('terms_of_use') %></a>
+    <% end %>
+    <% if TermsOfUse.privacy_url %>
+      <a href="<%= TermsOfUse.privacy_url %>" class="link" target="_blank" rel="noopener noreferrer"><%= t('privacy_notice_link') %></a>
+    <% end %>
+  </p>
+  <%= form_tag terms_acceptance_path, method: :post, class: 'space-y-4', data: { turbo: false } do %>
+    <%= hidden_field_tag :version, TermsOfUse.version %>
+    <%= hidden_field_tag :return_to, params[:return_to] %>
+    <label class="flex items-start gap-3 cursor-pointer">
+      <%= check_box_tag :accept, '1', false, class: 'base-checkbox', required: true %>
+      <span><%= TermsOfUse.text || t('i_accept_the_terms') %></span>
+    </label>
+    <button type="submit" class="base-button w-full"><%= t('accept_and_continue') %></button>
+  <% end %>
+  <p class="text-center">
+    <a href="<%= root_path %>" class="link"><%= t('back') %></a>
+  </p>
+  <%= button_to t('sign_out'), destroy_user_session_path, method: :delete, class: 'link w-full text-center', form: { data: { turbo: false } } %>
+</div>
