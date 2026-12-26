@@ -13,6 +13,7 @@ What a fresh deployment gets, and what to set before it faces the internet.
 | Cookie flags | Session cookie is HttpOnly and SameSite=Lax; Secure is added by `FORCE_SSL`. | Safe with `FORCE_SSL` | Set `FORCE_SSL`. |
 | Host header | Any host is accepted unless `ALLOWED_HOSTS` is set. Absolute links in e-mails and shared forms are built from `HOST`/the stored app URL, never from the request. | **Opt in** | Set `ALLOWED_HOSTS` to a comma separated list (wildcards such as `*.example.org` work). `/up` stays reachable for health checks. |
 | `HOST` | `localhost`. | Set it | Links in e-mails point to this host. |
+| Notice for signers | None. | **Opt in** | `SIGNING_NOTICE_TEXT` (plain text), `SIGNING_NOTICE_LINK_URL` (https) and `SIGNING_NOTICE_LINK_LABEL` show your own notice at the top of every signing page, for example what is recorded and who receives it. |
 | Database password | The sample `docker-compose.yml` uses `postgres` and does not publish the database port. | Change for real use | Use your own password and keep the port private. |
 
 `bin/rails runner 'puts ProductionDefaultsCheck.warnings(ENV)'` prints the weak
