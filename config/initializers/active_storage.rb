@@ -25,11 +25,18 @@ ActiveSupport.on_load(:active_storage_attachment) do
     @signed_key ||= ApplicationRecord.signed_id_verifier.generate([id, uuid], expires_in: 6.hours, purpose: :attachment)
   end
 
+  # The text is stored under the account that opened the document, which is not always the
+  # account that owns the file (a shared template). So once no attachment holds this file,
+  # every account's text goes; until then only the owner's does.
   def delete_document_text
-    account_id = record.try(:account_id)
-    return if account_id.blank? || blob.nil?
+    checksum = blob&.checksum
+    return if checksum.blank?
 
-    DocumentMetadata.where(account_id:, blob_checksum: blob.checksum).delete_all
+    texts = DocumentMetadata.where(blob_checksum: checksum)
+
+    texts = texts.where(account_id: record.try(:account_id)) if ActiveStorage::Attachment.joins(:blob).exists?(blob: { checksum: })
+
+    texts.delete_all
   end
 end
 
