@@ -129,7 +129,11 @@ module Api
     # The accept step (see TermsOfUse): reading and deleting stay open. A service identity is
     # not a person and is not asked.
     def require_terms_acceptance
-      return if request.get? || request.head? || request.delete? || !TermsOfUse.pending?(current_user)
+      return if request.get? || request.head? || request.delete?
+
+      # A cookie call is the signed-in person's own, also in test mode.
+      person = request.headers['X-Auth-Token'].present? ? current_user : warden.user(:user)
+      return unless TermsOfUse.pending?(person)
 
       render json: { error: 'Accept the terms of use in the web app first.', code: TermsOfUse::ERROR_CODE },
              status: :forbidden

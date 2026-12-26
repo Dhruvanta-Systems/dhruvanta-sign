@@ -41,6 +41,22 @@ RSpec.describe 'Mail cannot be sent' do
     expect(submitter.reload.sent_at).to be_nil
   end
 
+  it 'counts the HTTP mail API as a way to send' do
+    with_env('SMTP_ADDRESS' => nil, 'MAIL_API_ENABLED' => 'true') do
+      expect(Accounts.can_send_emails?(account)).to be(true)
+    end
+  end
+
+  it 'does not count an unsent recipient as sent in analytics' do
+    allow(Extensions).to receive(:feature?).and_return(true)
+    sign_in(user)
+    submitter
+
+    get '/analytics'
+
+    expect(Nokogiri::HTML(response.body).at_css('.stat-value').text).to eq('0')
+  end
+
   it 'marks recipients as sent and says nothing new when mail is configured' do
     sign_in(user)
 

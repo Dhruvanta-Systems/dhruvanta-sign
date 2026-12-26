@@ -8,7 +8,7 @@ module TermsRequired
 
   EXEMPT = [
     # signing pages, also when the person signing has an account
-    'start_form', 'start_form_resubmit', 'start_form_email_2fa_send', 'send_submission_email',
+    'start_form_resubmit', 'send_submission_email',
     'submit_form', 'submit_form_decline', 'submit_form_delegate', 'submit_form_invite',
     'submit_form_email_2fas', 'submit_form_voice_signature', 'submit_form_video_kyc',
     # signing in, joining and first-run setup
@@ -18,6 +18,10 @@ module TermsRequired
     # account switches and bringing back an archived item
     'accounts', 'account_configs', 'templates_restore', 'submissions_unarchive'
   ].freeze
+
+  # The start pages of a template are signing pages only while its link is shared: otherwise
+  # only its account gets through, and that creates a signing request.
+  SHARED_LINK_ONLY = %w[start_form start_form_email_2fa_send].freeze
 
   # Pages that are read with GET but only serve to change a document.
   EDITORS = ['templates#edit'].freeze
@@ -46,7 +50,9 @@ module TermsRequired
   def terms_required_here?
     return true if EDITORS.include?("#{controller_path}##{action_name}")
 
-    !request.get? && !request.head? && !request.delete? && EXEMPT.exclude?(controller_path)
+    return false if request.get? || request.head? || request.delete? || EXEMPT.include?(controller_path)
+
+    SHARED_LINK_ONLY.exclude?(controller_path) || !Template.find_by(slug: params[:slug])&.shared_link?
   end
 
   def terms_return_path

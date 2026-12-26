@@ -6,12 +6,21 @@
 #
 #   TERMS_VERSION      the version in force, for example a date; empty = no accept step
 #   TERMS_TEXT         the sentence beside the box (default "I accept the terms of use.")
-#   TERMS_URL          https address of the terms
+#   TERMS_URL          https address of the terms (required with TERMS_VERSION)
 #   TERMS_PRIVACY_URL  https address of a privacy notice (optional)
 module TermsOfUse
   ERROR_CODE = 'terms_acceptance_required'
 
+  ConfigurationError = Class.new(StandardError)
+
   module_function
+
+  # Nobody can be asked to accept terms they cannot open.
+  def verify!
+    return if version.nil? || url
+
+    raise ConfigurationError, 'TERMS_VERSION is set, so TERMS_URL must be the https address of the terms.'
+  end
 
   def version
     ENV['TERMS_VERSION'].to_s.strip.presence

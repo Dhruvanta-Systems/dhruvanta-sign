@@ -105,6 +105,34 @@ RSpec.describe 'Accept step' do
     end
   end
 
+  it 'asks a member before the start page of a template that is not shared creates anything' do
+    sign_in(user)
+    template.update!(shared_link: false)
+
+    expect do
+      put "/d/#{template.slug}", params: { submitter: { email: 'signer@example.test' } }, headers: html
+    end.not_to change(Submission, :count)
+    expect(response).to redirect_to(%r{/accept_terms})
+  end
+
+  it 'does not ask on a shared link, also a signed-in person' do
+    sign_in(user)
+    template.update!(shared_link: true)
+
+    expect do
+      put "/d/#{template.slug}", params: { submitter: { email: 'signer@example.test' } }, headers: html
+    end.to change(Submission, :count).by(1)
+  end
+
+  it 'refuses to start without an https address of the terms' do
+    [nil, 'http://example.test/terms'].each do |url|
+      with_env('TERMS_URL' => url) { expect { TermsOfUse.verify! }.to raise_error(TermsOfUse::ConfigurationError) }
+    end
+
+    expect { TermsOfUse.verify! }.not_to raise_error
+    with_env('TERMS_VERSION' => nil, 'TERMS_URL' => nil) { expect { TermsOfUse.verify! }.not_to raise_error }
+  end
+
   it 'never asks a signer without an account' do
     put "/s/#{submission.submitters.first.slug}", params: { values: {} }
 
