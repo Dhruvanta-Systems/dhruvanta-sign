@@ -1,0 +1,7 @@
+<% if (links = OperatorNotice.footer_links).any? %>
+  <p id="footer_links" class="flex flex-wrap justify-center gap-4 mt-2">
+    <% links.each do |label, url| %>
+      <a href="<%= url %>" class="link" target="_blank" rel="noopener noreferrer"><%= label %></a>
+    <% end %>
+  </p>
+<% end %>

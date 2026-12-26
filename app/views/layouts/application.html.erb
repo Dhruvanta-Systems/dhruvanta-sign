@@ -45,6 +45,7 @@
     <% unless turbo_native_app? %>
       <footer id="docuseal_attribution" class="max-w-6xl mx-auto px-4 md:px-2 pb-6 text-sm">
         <%= render 'shared/attribution' %>
+        <%= render 'shared/footer_links' if signed_in? %>
       </footer>
     <% end %>
     <% if flash.present? %><%= render 'shared/flash' %><% end %>
