@@ -90,11 +90,11 @@ module Docuseal
   end
 
   def discord_url
-    env_or_default('DISCORD_URL', DISCORD_URL)
+    OperatorNotice.https_url(env_or_default('DISCORD_URL', DISCORD_URL))
   end
 
   def chatgpt_url
-    env_or_default('CHATGPT_URL', CHATGPT_URL)
+    OperatorNotice.https_url(env_or_default('CHATGPT_URL', CHATGPT_URL))
   end
 
   # nil also removes the newsletter page and its route.
