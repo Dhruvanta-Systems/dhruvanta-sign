@@ -99,7 +99,7 @@ Rails.application.routes.draw do
   resources :analytics, only: %i[index]
   resources :search, only: %i[index]
   resources :setup, only: %i[index create] unless external_auth
-  resource :newsletter, only: %i[show update]
+  resource :newsletter, only: %i[show update] if Docuseal.newsletter_url
   # With external sign-in people are not created or invited here (and have no local
   # password to reset); they appear on first sign-in.
   resources :users, only: external_auth ? %i[edit update destroy] : %i[new create edit update destroy] do

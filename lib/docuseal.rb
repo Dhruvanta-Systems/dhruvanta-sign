@@ -83,6 +83,38 @@ module Docuseal
     ENV[key].to_s.strip.presence
   end
 
+  # SUPPORT_EMAIL, DISCORD_URL, CHATGPT_URL and NEWSLETTER_URL replace the address of that
+  # name. Set one to an empty value to hide it everywhere. Unset keeps the default.
+  def support_email
+    env_or_default('SUPPORT_EMAIL', SUPPORT_EMAIL)
+  end
+
+  def discord_url
+    env_or_default('DISCORD_URL', DISCORD_URL)
+  end
+
+  def chatgpt_url
+    env_or_default('CHATGPT_URL', CHATGPT_URL)
+  end
+
+  # nil also removes the newsletter page and its route.
+  def newsletter_url
+    env_or_default('NEWSLETTER_URL', NEWSLETTER_URL)
+  end
+
+  def env_or_default(key, default)
+    return default unless ENV.key?(key)
+
+    ENV[key].to_s.strip.presence
+  end
+
+  # The help step of the account tour names the support address and the AI assistant.
+  def app_tour_texts(texts)
+    return texts.except(:support_description) unless support_email && chatgpt_url
+
+    texts.merge(support_description: texts[:support_description].to_s.gsub(SUPPORT_EMAIL, support_email))
+  end
+
   def multitenant?
     ENV['MULTITENANT'] == 'true'
   end

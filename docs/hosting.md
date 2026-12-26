@@ -15,6 +15,7 @@ What a fresh deployment gets, and what to set before it faces the internet.
 | `HOST` | `localhost`. | Set it | Links in e-mails point to this host. |
 | Notice for signers | None. | **Opt in** | `SIGNING_NOTICE_TEXT` (plain text), `SIGNING_NOTICE_LINK_URL` (https) and `SIGNING_NOTICE_LINK_LABEL` show your own notice at the top of every signing page, for example what is recorded and who receives it. |
 | `ASCII_DOWNLOAD_NAMES` | `false`: download links carry the file name as it is. | **Opt in** | Set `true` when a gateway in front of the app refuses percent-escapes in a path. Links then use a plain name; the downloaded file keeps its real one. |
+| Help links | The upstream support address, Discord and AI assistant links, and a newsletter step after setup. | **Opt in** | `SUPPORT_EMAIL`, `DISCORD_URL`, `CHATGPT_URL` and `NEWSLETTER_URL` replace them. An empty value hides the link; an empty `NEWSLETTER_URL` also removes the newsletter page, so no address can be sent. |
 | Database password | The sample `docker-compose.yml` uses `postgres` and does not publish the database port. | Change for real use | Use your own password and keep the port private. |
 
 `bin/rails runner 'puts ProductionDefaultsCheck.warnings(ENV)'` prints the weak
