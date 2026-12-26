@@ -5,7 +5,7 @@
         <%= render 'start_form/banner' %>
       </div>
       <div class="text-center text-4xl font-bold">
-        <%= t('email_has_been_sent') %>
+        <%= Accounts.mail_undeliverable?(@submitter&.account) ? t('this_installation_cannot_send_email') : t('email_has_been_sent') %>
       </div>
     </div>
   </div>

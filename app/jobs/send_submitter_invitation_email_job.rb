@@ -12,6 +12,7 @@ class SendSubmitterInvitationEmailJob
     return if submitter.submission.expired?
     return if submitter.template&.archived_at?
     return if submitter.submission.source == 'invite' && !Accounts.can_send_emails?(submitter.account, on_events: true)
+    return if Accounts.mail_undeliverable?(submitter.account)
 
     unless Accounts.can_send_invitation_emails?(submitter.account)
       Rollbar.warning("Skip email: #{submitter.account.id}") if defined?(Rollbar)
