@@ -76,7 +76,10 @@ class SubmissionsController < ApplicationController
 
     SearchEntries.enqueue_reindex(submissions)
 
-    redirect_to template_path(@template), notice: I18n.t('new_recipients_have_been_added')
+    notice = I18n.t('new_recipients_have_been_added')
+    notice = "#{notice}. #{I18n.t('no_email_was_sent_copy_the_link')}" if Accounts.mail_undeliverable?(current_account)
+
+    redirect_to template_path(@template), notice:
   rescue Submissions::CreateFromSubmitters::BaseError => e
     render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
                                                                  locals: { error: e.message }),

@@ -15,6 +15,7 @@ class SendSubmitterReminderEmailJob
     reminder_count = submitter.submission_events.where(event_type: 'send_reminder_email').count
     return if reminder_count >= MAX_REMINDERS
 
+    return if Accounts.mail_undeliverable?(submitter.account)
     return unless Extensions::Gate.send_allowed?(submitter.account)
 
     SubmitterMailer.invitation_email(submitter).deliver_later!

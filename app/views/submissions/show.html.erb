@@ -50,7 +50,7 @@
             </open-modal-mobile>
           </native-action>
         <% end %>
-        <% if signed_in? && !@submission.completed_at? && can?(:manage, :resend_all) && @submission.submitters.to_a.size > 3 && !@submission.archived_at? && !@submission.template&.archived_at? && !@submission.expired? && can?(:update, @submission) %>
+        <% if signed_in? && !@submission.completed_at? && can?(:manage, :resend_all) && !Accounts.mail_undeliverable?(current_account) && @submission.submitters.to_a.size > 3 && !@submission.archived_at? && !@submission.template&.archived_at? && !@submission.expired? && can?(:update, @submission) %>
           <% pending_submitters_count = @submission.submitters.to_a.count { |s| !s.completed_at? && s.email.present? && !s.declined_at? } %>
           <% if pending_submitters_count.positive? %>
             <native-action data-label="<%= t('re_send_emails') %>" data-icon="mail_forward">
@@ -309,7 +309,7 @@
                   </span>
                 </div>
               <% end %>
-              <% if signed_in? && submitter && submitter.email && !submitter.completed_at && !@submission.completed_at? && !@submission.archived_at? && !@submission.template&.archived_at? && can?(:update, @submission) && (Docuseal.multitenant? || Accounts.can_send_emails?(current_account)) && !@submission.expired? && !submitter.declined_at? %>
+              <% if signed_in? && submitter && submitter.email && !submitter.completed_at && !@submission.completed_at? && !@submission.archived_at? && !@submission.template&.archived_at? && can?(:update, @submission) && (Docuseal.multitenant? || Accounts.can_send_emails?(current_account)) && !Accounts.mail_undeliverable?(current_account) && !@submission.expired? && !submitter.declined_at? %>
                 <div class="mt-2 mb-1">
                   <%= button_to button_title(title: submitter.sent_at? ? t('re_send_email') : t('send_email'), disabled_with: t('sending')), submitter_send_email_index_path(submitter), class: 'btn btn-sm btn-primary w-full' %>
                 </div>
@@ -323,6 +323,11 @@
                     <%= t('sign_in_person') %>
                   </a>
                 </div>
+                <% if Accounts.mail_undeliverable?(current_account) %>
+                  <div class="mt-2 mb-1">
+                    <%= render 'shared/clipboard_copy', text: submit_form_url(slug: submitter.slug, host: form_link_host), class: 'btn btn-sm btn-primary w-full', icon_class: 'w-4 h-4 text-white', copy_title: t('copy_link'), copied_title: t('copied_to_clipboard') %>
+                  </div>
+                <% end %>
               <% end %>
               <% if signed_in? && submitter && submitter.completed_at? && submitter.email == current_user.email && submitter.completed_at > 1.month.ago && can?(:update, @submission) %>
                 <div class="mt-2 mb-1">

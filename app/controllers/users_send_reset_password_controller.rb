@@ -8,7 +8,9 @@ class UsersSendResetPasswordController < ApplicationController
   def update
     authorize!(:manage, @user)
 
-    if @user.reset_password_sent_at && @user.reset_password_sent_at > LIMIT_DURATION.ago
+    if Accounts.mail_undeliverable?(current_account)
+      redirect_back fallback_location: settings_users_path, alert: I18n.t('this_installation_cannot_send_email')
+    elsif @user.reset_password_sent_at && @user.reset_password_sent_at > LIMIT_DURATION.ago
       redirect_back fallback_location: settings_users_path, notice: I18n.t('email_has_been_sent_already')
     else
       @user.send_reset_password_instructions

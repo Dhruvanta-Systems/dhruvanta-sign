@@ -28,7 +28,9 @@
         </div>
       </div>
     </div>
-    <% if @submitter.email.present? %>
+    <% if !SignerOtp.provider? && Accounts.mail_undeliverable?(@submitter.account) %>
+      <div><%= t('the_code_cannot_be_sent_by_email') %></div>
+    <% elsif @submitter.email.present? %>
       <div>
         <%= t('the_sender_has_requested_a_two_factor_authentication_via_one_time_password_sent_to_your_email_html', email: TextUtils.mask_email(@submitter.email, 2)) %>
       </div>

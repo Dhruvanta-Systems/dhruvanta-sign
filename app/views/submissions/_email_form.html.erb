@@ -74,7 +74,7 @@
     <%= content_for(:submit_button) || capture do %>
       <%= f.button class: 'base-button' do %>
         <toggle-on-checked data-names="send_email send_sms">
-          <span><%= button_title(title: t('send'), disabled_with: t('sending')) %></span>
+          <span><%= button_title(title: Accounts.mail_undeliverable?(current_account) ? t('add_recipients') : t('send'), disabled_with: t('sending')) %></span>
           <span class="hidden"><%= button_title(title: t('add_recipients')) %></span>
         </toggle-on-checked>
       <% end %>
