@@ -57,9 +57,9 @@
               <% end %>
             </li>
           <% end %>
-          <% if Docuseal.multitenant? || current_user.role == 'superadmin' %>
+          <% if Docuseal.chatgpt_url && (Docuseal.multitenant? || current_user.role == 'superadmin') %>
             <li>
-              <%= link_to Docuseal::CHATGPT_URL, target: 'blank', class: 'flex items-center' do %>
+              <%= link_to Docuseal.chatgpt_url, target: 'blank', class: 'flex items-center' do %>
                 <%= svg_icon('sparkles', class: 'w-5 h-5 flex-shrink-0 stroke-2') %>
                 <span class="mr-1 whitespace-nowrap"><%= t('ask_ai') %></span>
               <% end %>
