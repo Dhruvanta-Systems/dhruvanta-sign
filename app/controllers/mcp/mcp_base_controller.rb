@@ -4,10 +4,14 @@ module Mcp
   class McpBaseController < ActionController::API
     include SendRateLimited
 
+    # MCP calls are all POSTs; these only read. Every other tool needs the accept step.
+    READ_ONLY_CONTROLLERS = %w[mcp/protocol mcp/search_templates mcp/load_template mcp/search_documents].freeze
+
     wrap_parameters false
 
     before_action :authenticate_user!
     before_action :verify_mcp_enabled!
+    before_action :require_terms_acceptance, if: -> { TermsOfUse.version }
     check_authorization
 
     before_action do
@@ -72,6 +76,15 @@ module Mcp
                                       value: true)
 
       render json: { error: 'MCP is disabled' }, status: :forbidden
+    end
+
+    def require_terms_acceptance
+      return if READ_ONLY_CONTROLLERS.include?(controller_path) || !TermsOfUse.pending?(current_user)
+
+      render json: { jsonrpc: '2.0', id: mcp_body['id'],
+                     error: { code: -32_603, message: 'Accept the terms of use in the web app first.',
+                              data: { code: TermsOfUse::ERROR_CODE } } },
+             status: :forbidden
     end
 
     def current_user

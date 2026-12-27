@@ -18,6 +18,8 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :enforce_oidc_session, if: -> { Extensions.external_auth? && user_signed_in? }
 
+  include TermsRequired
+
   before_action :set_csp, if: lambda {
     request.get? && !request.headers['HTTP_X_TURBO_REQUEST_ID'] && !turbo_infinite_scroll?
   }
