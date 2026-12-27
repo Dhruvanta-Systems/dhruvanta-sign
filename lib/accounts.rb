@@ -160,6 +160,11 @@ module Accounts
     !can_send_emails?(account)
   end
 
+  # This code has no text message sender of its own: an add-on brings the sending job.
+  def sms_undeliverable?(_account)
+    !defined?(SendSubmitterInvitationSmsJob)
+  end
+
   def can_send_invitation_emails?(_account)
     true
   end

@@ -76,8 +76,7 @@ class SubmissionsController < ApplicationController
 
     SearchEntries.enqueue_reindex(submissions)
 
-    notice = I18n.t('new_recipients_have_been_added')
-    notice = "#{notice}. #{I18n.t('no_email_was_sent_copy_the_link')}" if Accounts.mail_undeliverable?(current_account)
+    notice = [I18n.t('new_recipients_have_been_added'), nothing_sent_notice(submissions)].compact.join(' ')
 
     redirect_to template_path(@template), notice:
   rescue Submissions::CreateFromSubmitters::BaseError => e
@@ -111,6 +110,19 @@ class SubmissionsController < ApplicationController
   end
 
   private
+
+  # Says which message did not go out, so that the sender copies the link instead.
+  def nothing_sent_notice(submissions)
+    recipients = submissions.flat_map(&:submitters)
+    mail_undeliverable = Accounts.mail_undeliverable?(current_account)
+
+    if recipients.any? { |s| s.email.blank? && s.phone.present? } && Accounts.sms_undeliverable?(current_account) &&
+       !(mail_undeliverable && recipients.any? { |s| s.email.present? })
+      I18n.t('no_text_message_was_sent_copy_the_link')
+    elsif mail_undeliverable
+      I18n.t('no_email_was_sent_copy_the_link')
+    end
+  end
 
   def create_submissions(template, submissions_params, params)
     normalize_message_submitter_uuids!(params)

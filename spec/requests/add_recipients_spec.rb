@@ -10,11 +10,12 @@ RSpec.describe 'Add recipients' do
 
   before { sign_in user }
 
-  it 'opens, with every tab' do
+  it 'opens, without the upload list where no plan includes it' do
     get "/templates/#{template.id}/submissions/new"
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('id="detailed"', 'id="list"')
+    expect(response.body).to include('id="email"', 'id="phone"', 'id="detailed"')
+    expect(response.body).not_to include('id="list"')
   end
 
   it 'opens for signing yourself' do
