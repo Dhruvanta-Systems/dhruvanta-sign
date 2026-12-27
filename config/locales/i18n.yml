@@ -197,6 +197,7 @@ en: &en
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "No text message will be sent. After adding, copy the signing link and send it yourself."
   no_text_message_was_sent_copy_the_link: "No text message was sent. Copy the signing link and send it yourself."
+  no_email_or_text_message_was_sent_copy_the_link: "No email or text message was sent. Copy the signing links and send them yourself."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -1144,6 +1145,7 @@ en: &en
     settings_account_description: 'With comprehensive account settings, you can customize the eSigning experience and invite more users.'
     support: 'Support'
     support_description: 'You can use our self-service AI assistant or email us at support@docuseal.com if you have any questions.'
+    support_email_description: "You can email us at %{email} if you have any questions."
     settings_template_description: 'Use this button to access your account settings page.'
   doorkeeper:
     scopes:
@@ -1370,6 +1372,7 @@ es: &es
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "No se enviará ningún SMS. Después de agregar, copie el enlace de firma y envíelo usted."
   no_text_message_was_sent_copy_the_link: "No se envió ningún SMS. Copie el enlace de firma y envíelo usted."
+  no_email_or_text_message_was_sent_copy_the_link: "No se envió ningún correo ni SMS. Copie los enlaces de firma y envíelos usted."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -2312,6 +2315,7 @@ es: &es
     settings_account_description: 'Con una configuración completa de la cuenta, puedes personalizar la experiencia de firma y añadir más usuarios.'
     support: 'Soporte'
     support_description: 'Puedes usar nuestro asistente de IA o escribirnos a support@docuseal.com si tienes preguntas.'
+    support_email_description: "Puede escribirnos a %{email} si tiene preguntas."
     settings_template_description: 'Usa este botón para acceder a la configuración de tu cuenta.'
   doorkeeper:
     scopes:
@@ -2552,6 +2556,7 @@ it: &it
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Non verrà inviato alcun SMS. Dopo l'aggiunta, copia il link di firma e invialo tu."
   no_text_message_was_sent_copy_the_link: "Nessun SMS è stato inviato. Copia il link di firma e invialo tu."
+  no_email_or_text_message_was_sent_copy_the_link: "Nessuna email o SMS è stato inviato. Copia i link di firma e inviali tu."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -3494,6 +3499,7 @@ it: &it
     settings_account_description: "Con impostazioni complete dell'account, puoi personalizzare l'esperienza di firma elettronica e invitare altri utenti."
     support: 'Supporto'
     support_description: 'Puoi usare il nostro assistente AI oppure scriverci a support@docuseal.com se hai domande.'
+    support_email_description: "Puoi scriverci a %{email} se hai domande."
     settings_template_description: "Usa questo pulsante per accedere alla pagina delle impostazioni dell'account."
   doorkeeper:
     scopes:
@@ -3720,6 +3726,7 @@ fr: &fr
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Aucun SMS ne sera envoyé. Après l'ajout, copiez le lien de signature et envoyez-le vous-même."
   no_text_message_was_sent_copy_the_link: "Aucun SMS n'a été envoyé. Copiez le lien de signature et envoyez-le vous-même."
+  no_email_or_text_message_was_sent_copy_the_link: "Aucun e-mail ni SMS n'a été envoyé. Copiez les liens de signature et envoyez-les vous-même."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -4659,6 +4666,7 @@ fr: &fr
     settings_account_description: Des paramètres de compte complets pour personnaliser l’expérience de signature et inviter d’autres utilisateurs.
     support: Support
     support_description: Utilisez notre assistant IA en libre‑service ou contactez‑nous à support@docuseal.com pour toute question.
+    support_email_description: "Écrivez-nous à %{email} pour toute question."
     settings_template_description: Utilisez ce bouton pour accéder à la page des paramètres de votre compte.
   doorkeeper:
     scopes:
@@ -4898,6 +4906,7 @@ pt: &pt
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Nenhum SMS será enviado. Depois de adicionar, copie o link de assinatura e envie-o você mesmo."
   no_text_message_was_sent_copy_the_link: "Nenhum SMS foi enviado. Copie o link de assinatura e envie-o você mesmo."
+  no_email_or_text_message_was_sent_copy_the_link: "Nenhum e-mail ou SMS foi enviado. Copie os links de assinatura e envie-os você mesmo."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -5840,6 +5849,7 @@ pt: &pt
     settings_account_description: 'Com configurações completas de conta, você pode personalizar a experiência de assinatura eletrônica e convidar mais usuários.'
     support: 'Suporte'
     support_description: 'Você pode usar nosso assistente de IA ou nos escrever para support@docuseal.com se tiver dúvidas.'
+    support_email_description: "Você pode nos escrever para %{email} se tiver dúvidas."
     settings_template_description: 'Use este botão para acessar a página de configurações da sua conta.'
   doorkeeper:
     scopes:
@@ -6077,6 +6087,7 @@ de: &de
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Es wird keine SMS gesendet. Kopieren Sie nach dem Hinzufügen den Signaturlink und senden Sie ihn selbst."
   no_text_message_was_sent_copy_the_link: "Es wurde keine SMS gesendet. Kopieren Sie den Signaturlink und senden Sie ihn selbst."
+  no_email_or_text_message_was_sent_copy_the_link: "Es wurde weder eine E-Mail noch eine SMS gesendet. Kopieren Sie die Signaturlinks und senden Sie sie selbst."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -7020,6 +7031,7 @@ de: &de
     settings_account_description: 'Mit umfangreichen Kontoeinstellungen können Sie das Signiererlebnis anpassen und weitere Benutzer einladen.'
     support: 'Support'
     support_description: 'Sie können unseren KI-Assistenten nutzen oder uns bei Fragen an support@docuseal.com schreiben.'
+    support_email_description: "Sie können uns bei Fragen an %{email} schreiben."
     settings_template_description: 'Über diese Schaltfläche gelangen Sie zu den Kontoeinstellungen.'
   doorkeeper:
     scopes:
@@ -7137,6 +7149,7 @@ pl:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMS nie zostanie wysłany. Po dodaniu skopiuj link do podpisu i wyślij go samodzielnie."
   no_text_message_was_sent_copy_the_link: "Nie wysłano SMS-a. Skopiuj link do podpisu i wyślij go samodzielnie."
+  no_email_or_text_message_was_sent_copy_the_link: "Nie wysłano e-maila ani SMS-a. Skopiuj linki do podpisu i wyślij je samodzielnie."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -7287,6 +7300,7 @@ uk:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMS не буде надіслано. Після додавання скопіюйте посилання для підпису та надішліть його самостійно."
   no_text_message_was_sent_copy_the_link: "SMS не надіслано. Скопіюйте посилання для підпису та надішліть його самостійно."
+  no_email_or_text_message_was_sent_copy_the_link: "Не надіслано ні листа, ні SMS. Скопіюйте посилання для підпису та надішліть їх самостійно."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -7437,6 +7451,7 @@ cs:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Žádná SMS nebude odeslána. Po přidání zkopírujte odkaz k podpisu a pošlete jej sami."
   no_text_message_was_sent_copy_the_link: "Žádná SMS nebyla odeslána. Zkopírujte odkaz k podpisu a pošlete jej sami."
+  no_email_or_text_message_was_sent_copy_the_link: "Nebyl odeslán e-mail ani SMS. Zkopírujte odkazy k podpisu a pošlete je sami."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -7573,6 +7588,7 @@ he:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "לא תישלח הודעת SMS. לאחר ההוספה, העתיקו את קישור החתימה ושלחו אותו בעצמכם."
   no_text_message_was_sent_copy_the_link: "לא נשלחה הודעת SMS. העתיקו את קישור החתימה ושלחו אותו בעצמכם."
+  no_email_or_text_message_was_sent_copy_the_link: "לא נשלחו דוא\"ל או SMS. העתיקו את קישורי החתימה ושלחו אותם בעצמכם."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -7817,6 +7833,7 @@ nl: &nl
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Er wordt geen sms verzonden. Kopieer na het toevoegen de ondertekeningslink en verstuur die zelf."
   no_text_message_was_sent_copy_the_link: "Er is geen sms verzonden. Kopieer de ondertekeningslink en verstuur die zelf."
+  no_email_or_text_message_was_sent_copy_the_link: "Er is geen e-mail of sms verzonden. Kopieer de ondertekeningslinks en verstuur die zelf."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -8756,6 +8773,7 @@ nl: &nl
     settings_account_description: Met uitgebreide accountinstellingen kunt u de eSigning-ervaring aanpassen en meer gebruikers uitnodigen.
     support: Ondersteuning
     support_description: U kunt onze selfservice AI-assistent gebruiken of ons e-mailen op support@docuseal.com als u vragen heeft.
+    support_email_description: "U kunt ons e-mailen op %{email} als u vragen hebt."
     settings_template_description: Gebruik deze knop om naar uw accountinstellingenpagina te gaan.
   doorkeeper:
     scopes:
@@ -8859,6 +8877,7 @@ ar:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "لن يتم إرسال أي رسالة نصية. بعد الإضافة، انسخ رابط التوقيع وأرسله بنفسك."
   no_text_message_was_sent_copy_the_link: "لم يتم إرسال أي رسالة نصية. انسخ رابط التوقيع وأرسله بنفسك."
+  no_email_or_text_message_was_sent_copy_the_link: "لم يتم إرسال أي بريد إلكتروني أو رسالة نصية. انسخ روابط التوقيع وأرسلها بنفسك."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -8981,6 +9000,7 @@ ko:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "문자 메시지는 발송되지 않습니다. 추가한 후 서명 링크를 복사하여 직접 보내세요."
   no_text_message_was_sent_copy_the_link: "문자 메시지가 발송되지 않았습니다. 서명 링크를 복사하여 직접 보내세요."
+  no_email_or_text_message_was_sent_copy_the_link: "이메일과 문자 메시지가 발송되지 않았습니다. 서명 링크를 복사하여 직접 보내세요."
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"
@@ -9103,6 +9123,7 @@ ja:
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMSは送信されません。追加後、署名リンクをコピーしてご自身で送ってください。"
   no_text_message_was_sent_copy_the_link: "SMSは送信されていません。署名リンクをコピーしてご自身で送ってください。"
+  no_email_or_text_message_was_sent_copy_the_link: "メールもSMSも送信されていません。署名リンクをコピーしてご自身で送ってください。"
   this_installation_cannot_send_email: "No email was sent: this installation cannot send email."
   the_code_cannot_be_sent_by_email: "A code cannot be sent because email is not available here. Ask the person who sent you the document."
   user_added_no_email_was_sent: "The user was added. No email was sent. Set a password for them and send them this sign-in link yourself: %{link}"

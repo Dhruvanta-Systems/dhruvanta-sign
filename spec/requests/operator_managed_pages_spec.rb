@@ -152,6 +152,26 @@ RSpec.describe 'Signed-in pages with operator managed infrastructure', :oidc do
           params: { submitter: { phone: '+15555550101' }, send_sms: '1' }
   end
 
+  def help_step(env)
+    with_env(env) { get '/settings/account', params: { tour: 'true' } }
+
+    JSON.parse(Nokogiri::HTML(response.body).at_css('app-tour')['data-i18n'])['support_description']
+  end
+
+  it 'names the operator address and no assistant in the welcome tour' do
+    expect(help_step('SUPPORT_EMAIL' => 'help@example.test', 'CHATGPT_URL' => ''))
+      .to eq(I18n.t('app_tour.support_email_description', email: 'help@example.test'))
+  end
+
+  it 'names the assistant in the welcome tour where there is a link to one' do
+    expect(help_step('SUPPORT_EMAIL' => 'help@example.test', 'CHATGPT_URL' => 'https://example.test/ai'))
+      .to eq(I18n.t('app_tour.support_description').sub(Docuseal::SUPPORT_EMAIL, 'help@example.test'))
+  end
+
+  it 'leaves the help step out of the welcome tour without a support address' do
+    expect(help_step('SUPPORT_EMAIL' => '', 'CHATGPT_URL' => '')).to be_nil
+  end
+
   context 'without a way to send text messages or a plan with bulk sending' do
     it 'adds a person by phone and says before and after that nothing is sent' do
       window = open_window
@@ -169,6 +189,33 @@ RSpec.describe 'Signed-in pages with operator managed infrastructure', :oidc do
       expect_page_to_open "/submissions/#{Submitter.last.submission_id}"
       expect(response.body).to include("/s/#{Submitter.last.slug}", I18n.t('copy_link'))
       expect(response.body).not_to include(I18n.t('send_sms'))
+    end
+
+    it 'says that neither was sent when mail cannot be sent and one person has only a phone' do
+      allow(Accounts).to receive(:mail_undeliverable?).and_return(true)
+      uuids = two_signers.submitters.pluck('uuid')
+      submitters = [{ uuid: uuids.first, email: 'signer@example.test' }, { uuid: uuids.last, phone: '+15555550123' }]
+
+      post "/templates/#{two_signers.id}/submissions", params: { submission: { '1' => { submitters: } } }
+
+      expect(flash[:notice]).to eq([I18n.t('new_recipients_have_been_added'),
+                                    I18n.t('no_email_or_text_message_was_sent_copy_the_link')].join(' '))
+    end
+
+    it 'offers the link of a view-only person who is added alone' do
+      viewer_uuid = two_signers.submitters.last['uuid']
+      two_signers.update!(fields: two_signers.fields.reject { |f| f['submitter_uuid'] == viewer_uuid })
+      submitters = [{ uuid: viewer_uuid, phone: '+15555550123' }]
+
+      post "/templates/#{two_signers.id}/submissions", params: { submission: { '1' => { submitters: } } }
+
+      viewer = Submitter.find_by!(uuid: viewer_uuid)
+
+      expect(viewer).to be_viewer
+      expect_page_to_open "/submissions/#{viewer.submission_id}"
+      copied = Nokogiri::HTML(response.body).css('clipboard-copy').pluck('data-text').join
+      expect(copied).to include("/s/#{viewer.slug}")
+      expect(response.body).not_to include(I18n.t('sign_in_person'))
     end
 
     it 'does not offer the upload list' do
