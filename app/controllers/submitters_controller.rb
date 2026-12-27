@@ -69,7 +69,7 @@ class SubmittersController < ApplicationController
     end
 
     return if submitter.phone.blank?
-    return unless params[:send_sms] == '1'
+    return unless params[:send_sms] == '1' && !Accounts.sms_undeliverable?(submitter.account)
 
     SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter.id)
   end
