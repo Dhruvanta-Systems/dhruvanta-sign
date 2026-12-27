@@ -1,4 +1,4 @@
-<%= link_to template_bulk_send_index_path(template), class: 'btn btn-outline btn-sm' do %>
+<%= link_to new_template_bulk_send_path(template), class: 'btn btn-outline btn-sm', data: { turbo_frame: :_top } do %>
   <%= svg_icon('table', class: 'w-4 h-4') if respond_to?(:svg_icon) %>
   Bulk Send from Spreadsheet
 <% end %>
