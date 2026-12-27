@@ -163,6 +163,19 @@ RSpec.describe 'Signed-in pages with operator managed infrastructure', :oidc do
       .to eq(I18n.t('app_tour.support_email_description', email: 'help@example.test'))
   end
 
+  it 'carries the default support address on no page of the welcome tour' do
+    pages = ['/dashboard', "/templates/#{template.id}", "/templates/#{template.id}/edit", '/settings/account']
+
+    with_env('SUPPORT_EMAIL' => 'help@example.test', 'CHATGPT_URL' => '') do
+      pages.each do |path|
+        get path, params: { tour: 'true' }
+
+        expect(response.body).to include('<app-tour')
+        expect(response.body).not_to include(Docuseal::SUPPORT_EMAIL)
+      end
+    end
+  end
+
   it 'names the assistant in the welcome tour where there is a link to one' do
     expect(help_step('SUPPORT_EMAIL' => 'help@example.test', 'CHATGPT_URL' => 'https://example.test/ai'))
       .to eq(I18n.t('app_tour.support_description').sub(Docuseal::SUPPORT_EMAIL, 'help@example.test'))
