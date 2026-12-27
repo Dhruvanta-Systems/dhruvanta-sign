@@ -1,7 +1,9 @@
+<%# Forms cannot sit inside the recipient forms, so the settings themselves stay on their own page. %>
 <% unless turbo_native_app? || Extensions.operator_managed_infra? %>
-  <toggle-on-checked data-names="is_custom_message" class="block">
-    <div class="form-control">
-      <%= render 'sms_settings/placeholder' %>
-    </div>
-  </toggle-on-checked>
+  <p class="alert my-4">
+    <span>
+      <%= t('configure_sms_settings_in_order_to_send_text_messages_') %>
+      <a class="link font-medium" data-turbo-frame="_top" href="<%= settings_sms_path %>"><%= t('go_to_sms_settings') %></a>
+    </span>
+  </p>
 <% end %>

@@ -218,6 +218,15 @@ RSpec.describe 'Signed-in pages with operator managed infrastructure', :oidc do
       expect(response.body).not_to include(I18n.t('sign_in_person'))
     end
 
+    it 'says in the e-mail tab that no e-mail will be sent' do
+      allow(Accounts).to receive(:mail_undeliverable?).and_call_original
+
+      tab = open_window.at_css('#email').text
+
+      expect(tab).to include(I18n.t('no_email_will_be_sent_copy_the_link'))
+      expect(tab).not_to include(I18n.t('no_email_was_sent_copy_the_link'))
+    end
+
     it 'does not offer the upload list' do
       expect(open_window.at_css('#list, #option_list')).to be_nil
     end

@@ -194,6 +194,7 @@ en: &en
   document_has_been_signed_already: Document has been signed already
   form_has_been_submitted_already: Form has been submitted already
   send_copy_to_email: Send copy to Email
+  no_email_will_be_sent_copy_the_link: "No email will be sent. Copy the signing link and send it yourself."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "No text message will be sent. After adding, copy the signing link and send it yourself."
   no_text_message_was_sent_copy_the_link: "No text message was sent. Copy the signing link and send it yourself."
@@ -1369,6 +1370,7 @@ es: &es
   document_has_been_signed_already: 'El documento ya ha sido firmado'
   form_has_been_submitted_already: El formulario ya ha sido enviado
   send_copy_to_email: Enviar copia a Correo electrónico
+  no_email_will_be_sent_copy_the_link: "No se enviará ningún correo. Copie el enlace de firma y envíelo usted."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "No se enviará ningún SMS. Después de agregar, copie el enlace de firma y envíelo usted."
   no_text_message_was_sent_copy_the_link: "No se envió ningún SMS. Copie el enlace de firma y envíelo usted."
@@ -2553,6 +2555,7 @@ it: &it
   document_has_been_signed_already: 'Il documento è già stato firmato'
   form_has_been_submitted_already: Il modulo è già stato inviato
   send_copy_to_email: Invia copia via email
+  no_email_will_be_sent_copy_the_link: "Non verrà inviata alcuna email. Copia il link di firma e invialo tu."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Non verrà inviato alcun SMS. Dopo l'aggiunta, copia il link di firma e invialo tu."
   no_text_message_was_sent_copy_the_link: "Nessun SMS è stato inviato. Copia il link di firma e invialo tu."
@@ -3723,6 +3726,7 @@ fr: &fr
   document_has_been_signed_already: Le document a déjà été signé
   form_has_been_submitted_already: Le formulaire a déjà été soumis
   send_copy_to_email: Envoyer une copie par e‑mail
+  no_email_will_be_sent_copy_the_link: "Aucun e-mail ne sera envoyé. Copiez le lien de signature et envoyez-le vous-même."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Aucun SMS ne sera envoyé. Après l'ajout, copiez le lien de signature et envoyez-le vous-même."
   no_text_message_was_sent_copy_the_link: "Aucun SMS n'a été envoyé. Copiez le lien de signature et envoyez-le vous-même."
@@ -4903,6 +4907,7 @@ pt: &pt
   document_has_been_signed_already: 'O documento já foi assinado'
   form_has_been_submitted_already: O formulário já foi submetido
   send_copy_to_email: Enviar cópia para Email
+  no_email_will_be_sent_copy_the_link: "Nenhum e-mail será enviado. Copie o link de assinatura e envie-o você mesmo."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Nenhum SMS será enviado. Depois de adicionar, copie o link de assinatura e envie-o você mesmo."
   no_text_message_was_sent_copy_the_link: "Nenhum SMS foi enviado. Copie o link de assinatura e envie-o você mesmo."
@@ -6084,6 +6089,7 @@ de: &de
   document_has_been_signed_already: Das Dokument wurde bereits unterschrieben
   form_has_been_submitted_already: Das Formular wurde bereits eingereicht
   send_copy_to_email: Kopie per E-Mail senden
+  no_email_will_be_sent_copy_the_link: "Es wird keine E-Mail gesendet. Kopieren Sie den Signaturlink und senden Sie ihn selbst."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Es wird keine SMS gesendet. Kopieren Sie nach dem Hinzufügen den Signaturlink und senden Sie ihn selbst."
   no_text_message_was_sent_copy_the_link: "Es wurde keine SMS gesendet. Kopieren Sie den Signaturlink und senden Sie ihn selbst."
@@ -7146,6 +7152,7 @@ pl:
   form_has_been_submitted_already: Formularz został już przesłany
   re_send_email: Wyślij wiadomość e-mail ponownie
   send_copy_to_email: Wyślij kopię na Email
+  no_email_will_be_sent_copy_the_link: "E-mail nie zostanie wysłany. Skopiuj link do podpisu i wyślij go samodzielnie."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMS nie zostanie wysłany. Po dodaniu skopiuj link do podpisu i wyślij go samodzielnie."
   no_text_message_was_sent_copy_the_link: "Nie wysłano SMS-a. Skopiuj link do podpisu i wyślij go samodzielnie."
@@ -7297,6 +7304,7 @@ uk:
   form_has_been_submitted_already: Форма вже була подана
   re_send_email: Надіслати e-mail знову
   send_copy_to_email: Надіслати копію на Email
+  no_email_will_be_sent_copy_the_link: "Лист не буде надіслано. Скопіюйте посилання для підпису та надішліть його самостійно."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMS не буде надіслано. Після додавання скопіюйте посилання для підпису та надішліть його самостійно."
   no_text_message_was_sent_copy_the_link: "SMS не надіслано. Скопіюйте посилання для підпису та надішліть його самостійно."
@@ -7448,6 +7456,7 @@ cs:
   form_has_been_submitted_already: Formulář již byl odeslán
   re_send_email: Znovu odeslat e-mail
   send_copy_to_email: Odeslat kopii na Email
+  no_email_will_be_sent_copy_the_link: "Žádný e-mail nebude odeslán. Zkopírujte odkaz k podpisu a pošlete jej sami."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Žádná SMS nebude odeslána. Po přidání zkopírujte odkaz k podpisu a pošlete jej sami."
   no_text_message_was_sent_copy_the_link: "Žádná SMS nebyla odeslána. Zkopírujte odkaz k podpisu a pošlete jej sami."
@@ -7585,6 +7594,7 @@ he:
   form_has_been_submitted_already: הטופס כבר נשלח
   re_send_email: שלח דוא"ל שוב
   send_copy_to_email: שלח עותק לדוא"ל
+  no_email_will_be_sent_copy_the_link: "לא יישלח דוא\"ל. העתיקו את קישור החתימה ושלחו אותו בעצמכם."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "לא תישלח הודעת SMS. לאחר ההוספה, העתיקו את קישור החתימה ושלחו אותו בעצמכם."
   no_text_message_was_sent_copy_the_link: "לא נשלחה הודעת SMS. העתיקו את קישור החתימה ושלחו אותו בעצמכם."
@@ -7830,6 +7840,7 @@ nl: &nl
   document_has_been_signed_already: Document is al ondertekend
   form_has_been_submitted_already: Formulier is al ingediend
   send_copy_to_email: Kopie naar e-mail verzenden
+  no_email_will_be_sent_copy_the_link: "Er wordt geen e-mail verzonden. Kopieer de ondertekeningslink en verstuur die zelf."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "Er wordt geen sms verzonden. Kopieer na het toevoegen de ondertekeningslink en verstuur die zelf."
   no_text_message_was_sent_copy_the_link: "Er is geen sms verzonden. Kopieer de ondertekeningslink en verstuur die zelf."
@@ -8874,6 +8885,7 @@ ar:
   form_has_been_submitted_already: تم تقديم الاستمارة بالفعل
   re_send_email: إعادة إرسال البريد الإلكتروني
   send_copy_to_email: إرسال نسخة إلى البريد الإلكتروني
+  no_email_will_be_sent_copy_the_link: "لن يتم إرسال أي بريد إلكتروني. انسخ رابط التوقيع وأرسله بنفسك."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "لن يتم إرسال أي رسالة نصية. بعد الإضافة، انسخ رابط التوقيع وأرسله بنفسك."
   no_text_message_was_sent_copy_the_link: "لم يتم إرسال أي رسالة نصية. انسخ رابط التوقيع وأرسله بنفسك."
@@ -8997,6 +9009,7 @@ ko:
   form_has_been_submitted_already: 양식이 이미 제출되었습니다.
   re_send_email: 이메일 다시 보내기
   send_copy_to_email: 이메일로 사본 보내기
+  no_email_will_be_sent_copy_the_link: "이메일은 발송되지 않습니다. 서명 링크를 복사하여 직접 보내세요."
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "문자 메시지는 발송되지 않습니다. 추가한 후 서명 링크를 복사하여 직접 보내세요."
   no_text_message_was_sent_copy_the_link: "문자 메시지가 발송되지 않았습니다. 서명 링크를 복사하여 직접 보내세요."
@@ -9120,6 +9133,7 @@ ja:
   form_has_been_submitted_already: フォームはすでに送信されています
   re_send_email: メールを再度送信
   send_copy_to_email: メールにコピーを送信
+  no_email_will_be_sent_copy_the_link: "メールは送信されません。署名リンクをコピーしてご自身で送ってください。"
   no_email_was_sent_copy_the_link: "No email was sent. Copy the signing link and send it yourself."
   no_text_message_will_be_sent_copy_the_link: "SMSは送信されません。追加後、署名リンクをコピーしてご自身で送ってください。"
   no_text_message_was_sent_copy_the_link: "SMSは送信されていません。署名リンクをコピーしてご自身で送ってください。"
