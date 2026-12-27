@@ -19,7 +19,9 @@ export default class extends HTMLElement {
       this.keepSendInput = null
     }
 
-    const isNameOnly = (field) => this.isFilled('name') && !this.isFilled(field) && !this.keepSendInput?.matches(this.fieldSelector(field))
+    // A recipient known by name, or for e-mail by phone number, has no address to send to.
+    const isNameOnly = (field) => (this.isFilled('name') || (field === 'email' && this.isFilled('phone'))) &&
+      !this.isFilled(field) && !this.keepSendInput?.matches(this.fieldSelector(field))
 
     const isSend = (this.isChecked('send_email') && !isNameOnly('email')) ||
       (this.isChecked('send_sms') && !isNameOnly('phone'))

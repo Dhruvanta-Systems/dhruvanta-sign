@@ -108,11 +108,16 @@ module Docuseal
     ENV[key].to_s.strip.presence
   end
 
-  # The help step of the account tour names the support address and the AI assistant.
+  # The help step of the account tour names the support address, and the AI assistant only
+  # where there is a link to one. Without a support address the step is left out.
   def app_tour_texts(texts)
-    return texts.except(:support_description) unless support_email && chatgpt_url
+    email_only = texts[:support_email_description]
+    texts = texts.except(:support_email_description)
+    description = chatgpt_url ? texts[:support_description]&.gsub(SUPPORT_EMAIL, '%{email}') : email_only
 
-    texts.merge(support_description: texts[:support_description].to_s.gsub(SUPPORT_EMAIL, support_email))
+    return texts.except(:support_description) unless support_email && description
+
+    texts.merge(support_description: description.gsub('%{email}') { support_email })
   end
 
   SIGNATURE_REASON_LIMIT = 200

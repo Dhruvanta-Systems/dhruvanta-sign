@@ -114,12 +114,14 @@ class SubmissionsController < ApplicationController
   # Says which message did not go out, so that the sender copies the link instead.
   def nothing_sent_notice(submissions)
     recipients = submissions.flat_map(&:submitters)
-    mail_undeliverable = Accounts.mail_undeliverable?(current_account)
+    no_text = recipients.any? { |s| s.email.blank? && s.phone.present? } && Accounts.sms_undeliverable?(current_account)
+    no_email = Accounts.mail_undeliverable?(current_account) && (!no_text || recipients.any? { |s| s.email.present? })
 
-    if recipients.any? { |s| s.email.blank? && s.phone.present? } && Accounts.sms_undeliverable?(current_account) &&
-       !(mail_undeliverable && recipients.any? { |s| s.email.present? })
+    if no_text && no_email
+      I18n.t('no_email_or_text_message_was_sent_copy_the_link')
+    elsif no_text
       I18n.t('no_text_message_was_sent_copy_the_link')
-    elsif mail_undeliverable
+    elsif no_email
       I18n.t('no_email_was_sent_copy_the_link')
     end
   end

@@ -318,12 +318,14 @@
               <% if signed_in? && submitter && submitter.phone && !submitter.completed_at && !@submission.completed_at? && !@submission.archived_at? && !@submission.template&.archived_at? && can?(:update, @submission) && !@submission.expired? && !submitter.declined_at? && !Accounts.sms_undeliverable?(current_account) %>
                 <%= render 'submissions/send_sms_button', submitter: %>
               <% end %>
-              <% if signed_in? && submitter && !submitter.viewer? && !submitter.completed_at? && !@submission.completed_at? && !@submission.archived_at? && !@submission.template&.archived_at? && can?(:create, @submission) && !@submission.expired? && !submitter.declined_at? %>
-                <div class="mt-2 mb-1">
-                  <a class="btn btn-sm btn-primary w-full" target="_blank" href="<%= submit_form_path(slug: submitter.slug) %>">
-                    <%= t('sign_in_person') %>
-                  </a>
-                </div>
+              <% if signed_in? && submitter && !submitter.completed_at? && !@submission.completed_at? && !@submission.archived_at? && !@submission.template&.archived_at? && can?(:create, @submission) && !@submission.expired? && !submitter.declined_at? %>
+                <% unless submitter.viewer? %>
+                  <div class="mt-2 mb-1">
+                    <a class="btn btn-sm btn-primary w-full" target="_blank" href="<%= submit_form_path(slug: submitter.slug) %>">
+                      <%= t('sign_in_person') %>
+                    </a>
+                  </div>
+                <% end %>
                 <% if Accounts.mail_undeliverable?(current_account) || (submitter.email.blank? && submitter.phone.present? && Accounts.sms_undeliverable?(current_account)) %>
                   <div class="mt-2 mb-1">
                     <%= render 'shared/clipboard_copy', text: submit_form_url(slug: submitter.slug, host: form_link_host), class: 'btn btn-sm btn-primary w-full', icon_class: 'w-4 h-4 text-white', copy_title: t('copy_link'), copied_title: t('copied_to_clipboard') %>
