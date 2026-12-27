@@ -8,11 +8,12 @@ class AnalyticsController < ApplicationController
     @period = params[:period] || '30'
     days = @period.to_i.days.ago
     submitters = current_account.submitters.where(created_at: days..)
-    @total_sent = submitters.count
+    total = submitters.count
+    @total_sent = submitters.where.not(sent_at: nil).count
     @total_opened = submitters.where.not(opened_at: nil).count
     @total_completed = submitters.where.not(completed_at: nil).count
     @total_declined = submitters.where.not(declined_at: nil).count
-    @completion_rate = @total_sent.positive? ? (@total_completed.to_f / @total_sent * 100).round(1) : 0
+    @completion_rate = total.positive? ? (@total_completed.to_f / total * 100).round(1) : 0
     @avg_time_to_sign = if @total_completed.positive?
                           submitters.where.not(completed_at: nil).average(Arel.sql('EXTRACT(EPOCH FROM completed_at - created_at)'))&.to_f / 3600.0
                         else
