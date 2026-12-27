@@ -14,9 +14,7 @@ module SigningNotice
   end
 
   def link_url
-    url = ENV['SIGNING_NOTICE_LINK_URL'].to_s.strip
-
-    url if url.match?(%r{\Ahttps://[^\s/]+(/\S*)?\z})
+    OperatorNotice.link_url('SIGNING_NOTICE')
   end
 
   def link_label

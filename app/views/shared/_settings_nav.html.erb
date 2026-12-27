@@ -154,23 +154,29 @@
                 <%= svg_icon('brand_github', class: 'w-8 h-8') %>
               </a>
             </div>
-            <div class="tooltip tooltip-no-touch" data-tip="<%= t('discord_community') %>">
-              <a href="<%= Docuseal::DISCORD_URL %>" target="_blank" class="btn btn-circle btn-primary btn-md">
-                <%= svg_icon('brand_discord', class: 'w-8 h-8') %>
-              </a>
-            </div>
-            <%= capture do %>
-              <div class="tooltip tooltip-no-touch" data-tip="<%= t('ai_assistant') %>">
-                <a href="<%= Docuseal::CHATGPT_URL %>" target="_blank" class="btn btn-circle btn-primary btn-md">
-                  <%= svg_icon('message', class: 'w-8 h-8') %>
+            <% if Docuseal.discord_url %>
+              <div class="tooltip tooltip-no-touch" data-tip="<%= t('discord_community') %>">
+                <a href="<%= Docuseal.discord_url %>" target="_blank" class="btn btn-circle btn-primary btn-md">
+                  <%= svg_icon('brand_discord', class: 'w-8 h-8') %>
                 </a>
               </div>
             <% end %>
+            <% if Docuseal.chatgpt_url %>
+              <%= capture do %>
+                <div class="tooltip tooltip-no-touch" data-tip="<%= t('ai_assistant') %>">
+                  <a href="<%= Docuseal.chatgpt_url %>" target="_blank" class="btn btn-circle btn-primary btn-md">
+                    <%= svg_icon('message', class: 'w-8 h-8') %>
+                  </a>
+                </div>
+              <% end %>
+            <% end %>
           </div>
         <% end %>
-        <a href="mailto:<%= Docuseal::SUPPORT_EMAIL %>" target="_blank" class="w-full block mt-4 underline">
-          <%= Docuseal::SUPPORT_EMAIL %>
-        </a>
+        <% if Docuseal.support_email %>
+          <a href="mailto:<%= Docuseal.support_email %>" target="_blank" class="w-full block mt-4 underline">
+            <%= Docuseal.support_email %>
+          </a>
+        <% end %>
         <% if Docuseal.version.present? && !Docuseal.multitenant? && can?(:manage, EncryptedConfig) %>
           <a href="https://github.com/docusealco/docuseal/releases" target="_blank" class="badge badge-outline text-xs block mx-auto mt-4">
             v<%= Docuseal.version %>

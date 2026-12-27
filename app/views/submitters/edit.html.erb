@@ -22,6 +22,7 @@
         <%= render 'submissions/send_sms', f:, resend_sms: @submitter.sent_at? %>
       </div>
       <div class="form-control mt-4">
+        <%= render 'shared/sender_notice' %>
         <%= f.button button_title(title: t('update_recipient'), disabled_with: t('updating')), class: 'base-button' %>
       </div>
     <% end %>

@@ -280,6 +280,10 @@ module Submitters
   def deliver_shared_link_email_verification_code(submitter)
     template = submitter.submission.template
 
+    if !SignerOtp.provider? && Accounts.mail_undeliverable?(template.account)
+      raise UnableToSendCode, I18n.t(:the_code_cannot_be_sent_by_email)
+    end
+
     if SignerOtp.provider?
       SignerOtp.send_code([submitter.email.downcase.squish, template.slug].join(':'), to: submitter.email,
                                                                                       account_id: template.account_id)

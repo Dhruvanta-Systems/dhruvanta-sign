@@ -35,6 +35,25 @@ RSpec.describe 'Signing notice' do
     expect(notice.text).to include('We record')
   end
 
+  it 'is shown on the page that draws a signature on a phone' do
+    submitter = submission.submitters.first
+    field = submission.template.fields.find { |f| f['type'] == 'signature' }
+
+    with_env(notice_env) { get "/p/#{submitter.slug}", params: { f: field['uuid'].first(8) } }
+
+    expect(notice.text).to include('We record')
+  end
+
+  it 'is shown on the e-mail code page of a shared link' do
+    template.update!(shared_link: true, preferences: { 'shared_link_2fa' => true })
+
+    with_env(notice_env) do
+      put "/d/#{template.slug}", params: { submitter: { email: 'signer@example.test' } }
+    end
+
+    expect(notice.text).to include('We record')
+  end
+
   it 'is absent without a text' do
     with_env(notice_env.merge('SIGNING_NOTICE_TEXT' => ' ')) { get "/s/#{submission.submitters.first.slug}" }
 

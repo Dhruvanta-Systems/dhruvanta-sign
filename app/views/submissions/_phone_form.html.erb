@@ -57,12 +57,21 @@
     <%= render 'send_sms', f:, checked: true %>
     <%= render 'extra_phone_fields', f: %>
   </div>
+  <% sms_undeliverable = Accounts.sms_undeliverable?(current_account) %>
+  <% if sms_undeliverable %>
+    <p class="alert my-4"><%= t('no_text_message_will_be_sent_copy_the_link') %></p>
+  <% end %>
+  <%= render 'shared/sender_notice' %>
   <div class="form-control mt-4">
     <%= f.button class: 'base-button' do %>
-      <toggle-on-checked data-names="send_email send_sms">
-        <span><%= button_title(title: t('send'), disabled_with: t('sending')) %></span>
-        <span class="hidden"><%= button_title(title: t('add_recipients')) %></span>
-      </toggle-on-checked>
+      <% if sms_undeliverable %>
+        <%= button_title(title: t('add_recipients')) %>
+      <% else %>
+        <toggle-on-checked data-names="send_email send_sms">
+          <span><%= button_title(title: t('send'), disabled_with: t('sending')) %></span>
+          <span class="hidden"><%= button_title(title: t('add_recipients')) %></span>
+        </toggle-on-checked>
+      <% end %>
     <% end %>
   </div>
 <% end %>

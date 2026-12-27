@@ -970,6 +970,7 @@ import { IconPlus, IconFiles, IconUsersPlus, IconDeviceFloppy, IconChevronDown, 
 import { v4 } from 'uuid'
 import { ref, computed, toRaw, defineAsyncComponent } from 'vue'
 import * as i18n from './i18n'
+import { parseDownloadFilename } from '../utils/download_blob'
 
 const isEmpty = (obj) => {
   if (obj == null) return true
@@ -2018,7 +2019,7 @@ export default {
             const link = document.createElement('a')
 
             link.href = blobUrl
-            link.setAttribute('download', decodeURI(url.split('/').pop()))
+            link.setAttribute('download', parseDownloadFilename(url, resp))
 
             link.click()
 
@@ -2042,7 +2043,7 @@ export default {
           const link = document.createElement('a')
 
           link.href = blobUrl
-          link.setAttribute('download', decodeURI(url.split('/').pop()))
+          link.setAttribute('download', parseDownloadFilename(url, resp))
 
           return link
         })
