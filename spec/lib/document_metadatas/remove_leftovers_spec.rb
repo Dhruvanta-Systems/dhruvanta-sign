@@ -128,7 +128,10 @@ RSpec.describe DocumentMetadatas::RemoveLeftovers do
 
   # A new kind of record with files must be looked at here; until then its texts are kept.
   it 'knows every kind of record with files' do
-    without_texts = %w[Account User ActiveStorage::Attachment]
+    Rails.application.eager_load!
+
+    # ActiveStorage's own records hold preview images only.
+    without_texts = %w[Account User ActiveStorage::Attachment ActiveStorage::Blob ActiveStorage::VariantRecord]
     models = ActiveRecord::Base.descendants.select do |model|
       model.name && model.try(:reflect_on_all_attachments).present?
     end
