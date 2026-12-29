@@ -63,15 +63,29 @@ RSpec.describe 'Permanent deletion' do
     expect(guest.reload.account_id).to eq(account.id)
   end
 
-  # `delete` skips the record, so the four models must never be deleted that way.
-  it 'never uses delete or delete_all on the recorded models' do
-    calls = /(?<!['"])\b(?:Submission|Template|User|Account)\b(?!['"])[^#\n]*\.(?:delete|delete_all|delete_by)\b/
-    variables = /\b(?:submissions?|templates?|users?|accounts?)\.(?:delete|delete_all|delete_by)\b/
+  # `delete_all` skips the record, so the four models must never be deleted that way, also not
+  # through an association or over several lines.
+  describe 'in the source' do
+    let(:pattern) do
+      names = 'Submission|Template|User|Account|submissions|templates|users|accounts'
+      step = /\s*&?\.\s*(?!delete)\w+[?!]?(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?/
 
-    found = Rails.root.glob('{app,lib}/**/*.{rb,rake}').flat_map do |path|
-      path.readlines.grep(calls) + path.readlines.grep(variables)
+      /(?<!['"])\b(?:#{names})(?:#{step})*\s*&?\.\s*(?:delete|delete_all|delete_by)\b/
     end
 
-    expect(found).to eq([])
+    it 'is never done with delete_all' do
+      found = Rails.root.glob('{app,lib}/**/*.{rb,rake}').select { |path| path.read.match?(pattern) }
+
+      expect(found).to eq([])
+    end
+
+    it 'would be found' do
+      ['Submission.delete_all', 'account.submissions.where(id: [1]).delete_all', 'Template.delete(1)',
+       "User\n  .where(id: ids(1))\n  .delete_all"].each { |code| expect(code).to match(pattern) }
+
+      ["EmailEvent.where(emailable_type: 'Template', email:).delete_all", 'submissions.each(&:destroy!)'].each do |code|
+        expect(code).not_to match(pattern)
+      end
+    end
   end
 end

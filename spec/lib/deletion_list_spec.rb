@@ -13,6 +13,11 @@ RSpec.describe DeletionList do
     DeletedRecord.add(record_type: 'submission', record_id: id, record_created_at: 1.year.ago, deleted_at:)
   end
 
+  # The number of the installation is in every backup made since the list began.
+  def restore_older_database
+    DeletedRecord.deletions.delete_all
+  end
+
   def verify
     with_env('DELETION_LIST_FILE' => path) { described_class.verify_start! }
   end
@@ -26,7 +31,7 @@ RSpec.describe DeletionList do
 
       expect(described_class.read(path)).to eq(list)
       expect(list.entries.map(&:record_id)).to eq([1, 2])
-      expect(File.read(path).lines.first).to match(/\Adeletion-list 1\tcovers-from\t\S+Z\n\z/)
+      expect(File.read(path).lines.first).to match(/\Adeletion-list 1\tinstallation\t\d+\tcovers-from\t\S+Z\n\z/)
     end
 
     it 'keeps the day the list began, adds new deletions and leaves no second file' do
@@ -44,7 +49,7 @@ RSpec.describe DeletionList do
     it 'does not replace the list with the shorter one of a restored database' do
       deleted(1)
       described_class.export(path, create: true)
-      DeletedRecord.delete_all
+      restore_older_database
       before = File.binread(path)
 
       expect { described_class.export(path) }.to raise_error(described_class::Error, /Apply the list first/)
@@ -54,6 +59,42 @@ RSpec.describe DeletionList do
     it 'creates a missing list only on request' do
       expect { described_class.export(path) }.to raise_error(described_class::Error, /cannot be read/)
       expect(File).not_to exist(path)
+    end
+
+    it 'does not start a second list for a database that had one, unless every copy is lost' do
+      first = described_class.export(path, create: true)
+      File.delete(path)
+
+      expect { described_class.export(path, create: true) }.to raise_error(described_class::Error, /already had/)
+      expect(File).not_to exist(path)
+
+      second = described_class.export(path, replace_lost: true)
+      expect(second.installation).not_to eq(first.installation)
+    end
+
+    it 'refuses the list of another installation' do
+      described_class.export(path, create: true)
+      DeletedRecord.adopt_installation(1)
+
+      expect { described_class.export(path) }.to raise_error(described_class::Error, /not made by the installation/)
+    end
+
+    it 'removes old records from the database too, however often it ran today' do
+      described_class.export(path, create: true)
+      DeletedRecord.insert_all!([{ record_type: 'submission', record_id: 1, record_created_at: 1.year.ago,
+                                   deleted_at: 91.days.ago }])
+
+      described_class.export(path)
+
+      expect(DeletedRecord.deletions).to be_empty
+      expect(DeletedRecord.installation).to be_present
+    end
+
+    it 'does not write through a file that another export left behind' do
+      dir.join('list.txt.new').write('left behind')
+      described_class.export(path, create: true)
+
+      expect(dir.join('list.txt.new').read).to eq('left behind')
     end
 
     it 'drops lines that no backup can need, and does not claim to cover that time' do
@@ -125,9 +166,49 @@ RSpec.describe DeletionList do
     it 'stops a restored database' do
       deleted(1)
       described_class.export(path, create: true)
-      DeletedRecord.delete_all
+      restore_older_database
 
       expect { verify }.to raise_error(described_class::Error, /names 1 deletion/)
+    end
+
+    it 'stops for the list of another installation, and for a database without a number' do
+      described_class.export(path, create: true)
+      number = DeletedRecord.installation
+
+      DeletedRecord.adopt_installation(1)
+      expect { verify }.to raise_error(described_class::Error, /not made by the installation/)
+
+      DeletedRecord.where(record_type: 'installation').delete_all
+      expect { verify }.to raise_error(described_class::Error, /not made by the installation/)
+
+      DeletedRecord.adopt_installation(number)
+      expect { verify }.not_to raise_error
+    end
+
+    it 'stops for an emptied list with a right checksum' do
+      deleted(1, deleted_at: 2.days.ago)
+      list = travel_to(3.days.ago) { described_class.export(path, create: true) }
+      described_class.write(path, list.with(complete_until: described_class.stamp(Time.current), entries: []))
+
+      expect { verify }.to raise_error(described_class::Error, /leaves out 1 deletion/)
+    end
+
+    it 'does not stop for a delete that was committed just after the export' do
+      list = travel_to(3.days.ago) { described_class.export(path, create: true) }
+      described_class.write(path, list.with(complete_until: described_class.stamp(Time.current)))
+      deleted(1, deleted_at: 10.minutes.ago)
+
+      expect { verify }.not_to raise_error
+    end
+
+    it 'stops while a replay is unfinished' do
+      described_class.export(path, create: true)
+      DeletedRecord.open_replay
+
+      expect { verify }.to raise_error(described_class::Error, /has not finished/)
+
+      DeletedRecord.close_replay
+      expect { verify }.not_to raise_error
     end
 
     it 'stops when the list is missing or damaged' do
@@ -140,7 +221,7 @@ RSpec.describe DeletionList do
     it 'does not ask for a deletion that both sides may have forgotten' do
       deleted(1, deleted_at: 89.days.ago)
       described_class.export(path, create: true)
-      DeletedRecord.delete_all
+      restore_older_database
 
       travel_to(2.days.from_now) { expect { verify }.not_to raise_error }
     end
@@ -154,26 +235,93 @@ RSpec.describe DeletionList do
     end
   end
 
-  describe '.entries_from_log' do
-    it "finds the app's own lines among others" do
-      lines = []
-      allow(Rails.logger).to receive(:info) { |line| lines << line }
-      template = create(:template, attachment_count: 0)
-      template.destroy!
-      File.write(path, ['other line', *lines.map { |line| "2026-01-01 app | #{line}" }].join("\n"))
+  describe '.apply' do
+    let(:number) { DeletedRecord.installation }
 
-      entries = described_class.entries_from_log(path)
+    before { described_class.export(path, create: true) }
 
-      expect(entries.map(&:key)).to eq(described_class.recorded_entries.map(&:key))
-      expect(entries.map(&:record_type)).to eq(['template'])
+    def write_list(installation:, entries:)
+      described_class.write(path, described_class.read(path).with(installation:, entries:))
     end
 
-    it 'refuses a line it cannot read instead of leaving it out' do
-      File.write(path, %({"event":"#{described_class::LOG_EVENT}","record_type":"template"}\n))
-      expect { described_class.entries_from_log(path) }.to raise_error(described_class::Error)
+    def entry
+      described_class::Entry.new(record_type: 'submission', record_id: 2**40,
+                                 record_created_at: described_class.stamp(1.year.ago),
+                                 deleted_at: described_class.stamp(Time.current))
+    end
 
-      File.write(path, %({"event":"#{described_class::LOG_EVENT}","record_ty\n))
-      expect { described_class.entries_from_log(path) }.to raise_error(described_class::Error)
+    it 'refuses the list of another installation, and takes it only when told to' do
+      write_list(installation: number + 1, entries: [entry])
+
+      expect { described_class.apply(path) }.to raise_error(described_class::Error, /ACCEPT_LIST=true/)
+      expect(DeletedRecord.deletions).to be_empty
+
+      expect { described_class.apply(path, accept_list: true) }.to change(DeletedRecord, :installation).by(1)
+      expect { verify }.not_to raise_error
+    end
+
+    it 'refuses an empty list, and takes it only when told to' do
+      expect { described_class.apply(path) }.to raise_error(described_class::Error, /is empty.*ACCEPT_LIST=true/)
+      expect { described_class.apply(path, accept_list: true) }.not_to raise_error
+    end
+
+    it "takes the installation's own list" do
+      write_list(installation: number, entries: [entry])
+
+      expect { described_class.apply(path) }.not_to raise_error
+    end
+  end
+
+  describe '.entries_from_log' do
+    # What the app writes when a template is deleted.
+    let(:own_line) do
+      author = create(:user)
+      template = create(:template, account: author.account, author:, attachment_count: 0)
+      lines = []
+      allow(Rails.logger).to receive(:info) { |line| lines << line.to_s }
+      template.destroy!
+      lines.find { |line| line.include?(described_class::LOG_EVENT) }
+    end
+
+    def read_log(*lines)
+      File.write(path, lines.map { |line| "#{line}\n" }.join)
+
+      described_class.entries_from_log(path)
+    end
+
+    def json_line(message)
+      { ts: '2026-01-01T00:00:00.000Z', pid: 1, lvl: 'INFO', tags: described_class::LOG_EVENT, msg: message }.to_json
+    end
+
+    it "finds the app's own lines, plain and as JSON" do
+      [own_line, "I, [2026-01-01 #1]  INFO -- : [#{described_class::LOG_EVENT}] #{own_line}",
+       json_line(own_line)].each do |line|
+        entries, skipped = read_log('another line', line)
+
+        expect(entries.map(&:key)).to eq(described_class.recorded_entries.map(&:key))
+        expect(skipped).to eq(0)
+      end
+    end
+
+    it 'skips and counts lines in which a request only sent the name of the event' do
+      sent = [described_class::LOG_EVENT, own_line, described_class::LOG_START]
+      requests = sent.map { |id| { method: 'GET', path: '/sign_in', params: { id: } }.to_json }
+      lines = requests + requests.map { |line| json_line(line) } +
+              ["GET /sign_in?id=#{described_class::LOG_EVENT}", "{ #{described_class::LOG_EVENT}"]
+
+      entries, skipped = read_log(*lines, own_line)
+
+      expect(entries.map(&:record_type)).to eq(['template'])
+      expect(skipped).to eq(lines.size)
+    end
+
+    it 'stops for a deletion that is cut or not complete, instead of leaving it out' do
+      cut = own_line[0, own_line.size - 20]
+      incomplete = JSON.parse(own_line).except('deleted_at').to_json
+
+      [cut, json_line(own_line)[0...-20], incomplete, json_line(incomplete)].each do |line|
+        expect { read_log(line) }.to raise_error(described_class::Error)
+      end
     end
   end
 end

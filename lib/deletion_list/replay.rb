@@ -2,29 +2,37 @@
 
 module DeletionList
   # Deletes again, in a restored database, what the list says was deleted. It can be repeated: a
-  # line enters the table in the same transaction as its delete, so a run that breaks off
-  # leaves the start check closed, and the next run goes on from there.
+  # line enters the table in the same transaction as its delete, and a mark in the table keeps
+  # the start check closed until a run has settled every line and removed every loose file.
   #
   # It removes only what is itself on the list. A parent that would take an unlisted document,
-  # template or user along stays and is reported (a user can have moved to another account
-  # before the old account was deleted; in an older copy that user is still inside).
+  # template or user along is kept (a user can have moved to another account before the old
+  # account was deleted; in an older copy that user is still inside). Someone then decides for
+  # each kept item, by its name such as `template:12`: `keep` leaves it, `delete` removes it with
+  # everything in it. Until then the app stays closed.
   class Replay
-    Result = Data.define(:deleted, :gone, :reused, :kept)
+    Result = Data.define(:deleted, :gone, :reused, :accepted, :kept, :files)
 
-    def initialize(entries, allow_reused_ids: false)
+    def initialize(entries, allow_reused_ids: false, keep: [], delete: [])
       @entries = entries.uniq(&:key)
       @allow_reused_ids = allow_reused_ids
-      @outcomes = { deleted: [], gone: [], reused: [], kept: [] }
+      @keep = keep
+      @delete = delete
+      @outcomes = { deleted: [], gone: [], reused: [] }
     end
 
     def call
+      DeletedRecord.open_replay
+
       refuse_reused_ids! unless @allow_reused_ids
 
-      with_file_jobs_inline { delete_all_listed }
+      waiting = without_file_jobs { delete_all_listed }
+      files = remove_loose_files
+      accepted, kept = waiting.partition { |entry| @keep.include?(entry.name) }
 
-      ApplicationRecord.transaction { @outcomes[:kept].each { |entry| record(entry) } }
+      finish(accepted) if kept.empty?
 
-      Result.new(**@outcomes)
+      Result.new(**@outcomes, accepted:, kept:, files:)
     end
 
     private
@@ -40,6 +48,28 @@ module DeletionList
                    'the right list; then run again with ALLOW_REUSED_IDS=true, which leaves those rows alone.'
     end
 
+    def finish(accepted)
+      ApplicationRecord.transaction do
+        accepted.each { |entry| record(entry) }
+        DeletedRecord.close_replay
+      end
+    end
+
+    # All files without a document, also those a backup caught between the delete of the document
+    # and the job that removes the file. The file goes before its row, so that a storage error
+    # leaves the row for the next run.
+    def remove_loose_files
+      count = 0
+
+      ActiveStorage::Blob.where.missing(:attachments).find_each do |blob|
+        blob.delete
+        blob.destroy!
+        count += 1
+      end
+
+      count
+    end
+
     # A parent can come before a child that has to go first, so go round until nothing moves.
     def delete_all_listed
       waiting = @entries
@@ -51,7 +81,7 @@ module DeletionList
         break if waiting.empty? || waiting.size == before
       end
 
-      @outcomes[:kept] = waiting
+      waiting
     end
 
     # True when the entry is settled.
@@ -79,7 +109,7 @@ module DeletionList
       return :gone if row.nil?
       return :reused unless same_row?(row, entry)
 
-      :deleted unless takes_others_along?(row)
+      :deleted if @delete.include?(entry.name) || !takes_others_along?(row)
     end
 
     def record(entry)
@@ -129,10 +159,18 @@ module DeletionList
       ids
     end
 
-    # No worker runs while a restored database is closed, so files are removed right away.
-    def with_file_jobs_inline
+    # Accepts the jobs that remove files and does nothing: remove_loose_files does their work.
+    class NoJobsAdapter < ActiveJob::QueueAdapters::AbstractAdapter
+      def enqueue(_job); end
+
+      def enqueue_at(_job, _timestamp); end
+    end
+
+    private_constant :NoJobsAdapter
+
+    def without_file_jobs
       adapter = ActiveJob::Base.queue_adapter
-      ActiveJob::Base.queue_adapter = :inline
+      ActiveJob::Base.queue_adapter = NoJobsAdapter.new
 
       yield
     ensure

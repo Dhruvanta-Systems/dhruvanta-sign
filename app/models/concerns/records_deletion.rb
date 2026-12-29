@@ -1,14 +1,18 @@
 # frozen_string_literal: true
 
 # Records the permanent deletion of a row, in the transaction that deletes it. It sits in the
-# model, so pages, the API and deletes that come with a parent are all covered. `delete` and
-# `delete_all` skip it: never use them on these models.
+# model, so pages, the API and deletes that come with a parent are all covered. `delete`
+# would skip it and is refused; never use `delete_all` on these models.
 module RecordsDeletion
   extend ActiveSupport::Concern
 
   included do
     after_destroy :record_deletion, if: :id?
     after_destroy_commit :log_deletion
+  end
+
+  def delete
+    raise DeletionList::Error, 'Use destroy: delete leaves no record of the deletion.'
   end
 
   private

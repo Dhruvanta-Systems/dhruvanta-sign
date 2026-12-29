@@ -75,6 +75,13 @@ RSpec.describe DeletedRecord do
     expect(Submission).to exist(submission.id)
   end
 
+  it 'refuses delete, which would leave no record' do
+    [create_submission, template, user, account].each do |record|
+      expect { record.delete }.to raise_error(DeletionList::Error)
+      expect(record.class).to exist(record.id)
+    end
+  end
+
   it 'keeps one record when the same row is deleted twice at the same time' do
     submission = create_submission
     same = Submission.find(submission.id)
