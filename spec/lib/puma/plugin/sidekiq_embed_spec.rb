@@ -57,6 +57,13 @@ describe 'lib/puma/plugin/sidekiq_embed.rb gate' do
     expect(start_block).to include("return if ENV['LOCAL_REDIS_URL'].to_s.empty?")
   end
 
+  it 'starts no worker before the app has finished its start checks' do
+    start = plugin_source.split('def start_sidekiq!', 2).last
+
+    expect(start.index('wait_for_app!')).to be < start.index('Sidekiq.configure_embed')
+    expect(plugin_source).to include('until defined?(Rails.application) && Rails.application&.initialized?')
+  end
+
   it 'mirrors redis_server.rb’s LOCAL_REDIS_URL empty-gate exactly' do
     # Symmetry guarantee: when the operator wires external Redis
     # (LOCAL_REDIS_URL empty), BOTH embed plugins disable together.
