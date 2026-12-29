@@ -42,6 +42,8 @@
 #  fk_rails_...  (template_id => templates.id)
 #
 class Submission < ApplicationRecord
+  include RecordsDeletion
+
   belongs_to :template, optional: true
   belongs_to :account
   belongs_to :created_by_user, class_name: 'User', optional: true
