@@ -20,7 +20,7 @@ What a fresh deployment gets, and what to set before it faces the internet.
 | Signature reason | `Signed with DocuSeal.com` inside each PDF signature. | **Opt in** | `SIGNATURE_REASON` (plain text, up to 200 characters) applies to files signed from then on. |
 | `ASCII_DOWNLOAD_NAMES` | `false`: download links carry the file name as it is. | **Opt in** | Set `true` when a gateway in front of the app refuses percent-escapes in a path. Links then use a plain name; the downloaded file keeps its real one. |
 | Help links | The upstream support address, Discord and AI assistant links, and a newsletter step after setup. | **Opt in** | `SUPPORT_EMAIL`, `DISCORD_URL`, `CHATGPT_URL` and `NEWSLETTER_URL` replace them. An empty value hides the link; an empty `NEWSLETTER_URL` also removes the newsletter page, so no address can be sent. |
-| Permanent deletions | Recorded in the database (ids and times only) for 90 days. | **Opt in** | `DELETION_LIST_FILE` keeps a restored backup closed until its deletions are applied again, see [below](#restoring-a-backup). Set `DELETION_RECORD_DAYS` if you keep backups longer than 90 days. |
+| Permanent deletions | Recorded in the database (ids and times only) for at least 90 days; older records go with the next deletion or export. | **Opt in** | `DELETION_LIST_FILE` keeps a restored backup closed until its deletions are applied again, see [below](#restoring-a-backup). Set `DELETION_RECORD_DAYS` if you keep backups longer than 90 days. |
 | Database password | The sample `docker-compose.yml` uses `postgres` and does not publish the database port. | Change for real use | Use your own password and keep the port private. |
 
 `bin/rails runner 'puts ProductionDefaultsCheck.warnings(ENV)'` prints the weak
@@ -38,15 +38,21 @@ Run the commands below in the app's folder (`/app` in the container image).
 **Set up**
 
 1. Create the list: `NEW_LIST=true bin/rails 'deletions:export[/data/deletions/list.txt]'`.
-   Write down the day: the list covers deletions from then on.
+   Write down the day: the list covers deletions from then on. The list and the database now share
+   a random number, so the list of another installation is refused.
 2. Repeat `bin/rails 'deletions:export[/data/deletions/list.txt]'` every few minutes, also when
-   nothing was deleted, and copy the file to another machine each time. Raise an alarm when the
-   copy gets old. An old list never stops the app.
-3. Set `DELETION_LIST_FILE=/data/deletions/list.txt` for the app and the worker. They can read the
-   file; they need not write it. From now on they do not start when the list is missing or
-   damaged, or names a deletion that the database does not know.
+   nothing was deleted, one at a time, and copy the file to another machine each time. Raise an
+   alarm when the copy gets old. An old list never stops the app.
+3. Mount the folder read-only in the app and the worker: the folder, not the file, because each
+   export replaces the file. Only the export may write there: the checksum in the list finds
+   damage, not a person who changes it.
+4. Set `DELETION_LIST_FILE=/data/deletions/list.txt` for the app and the worker. From now on they do
+   not start when the list is missing, damaged or from another installation, or names a deletion
+   that the database does not know. Use the same `DELETION_RECORD_DAYS` for the app, the worker
+   and the export.
 
-Deletions made directly in the database are not recorded.
+Deletions made directly in the database are not recorded. If you bring a wrongly deleted document
+back from a backup, its record stays, and the next restore deletes it again.
 
 **After a restore**
 
@@ -59,10 +65,19 @@ Deletions made directly in the database are not recorded.
    **If both are missing, do not open the app before the person responsible for privacy has
    decided.**
 4. Run `bin/rails 'deletions:apply[/data/deletions/list.txt,/data/last-lines.log]'` (the log file is
-   optional). It deletes again what is on the list, sends nothing, and can be repeated. Expect
-   `unknown=0`. `KEPT` names a parent with something in it that is not on the list: look at it
-   before you go on.
-5. Restore the files, but only those that `active_storage_blobs` still names (`key` is the file name).
+   optional; plain and JSON log lines both work). It deletes again what is on the list, removes
+   files without a document, sends nothing, and can be repeated. The app stays closed until it has
+   finished. Read what it prints:
+   - `KEPT` names something on the list with content that is not on the list. Decide for every kept
+     item and run the command again with all decisions: `KEEP=user:3` leaves an item,
+     `DELETE=template:12` deletes it with everything in it.
+   - An empty list, or the list of another installation, is refused, and so is every list for a
+     backup made before the list existed. Look for the right one first. `ACCEPT_LIST=true` is your
+     word that this is the right list.
+   - `deleted=0` with many `already_gone` can mean that it is the wrong list.
+   - `other_log_lines` counts log lines that only contain the event's name. They are skipped.
+5. Restore only the files that still belong to something. This query names them:
+   `SELECT key FROM active_storage_blobs WHERE id IN (SELECT blob_id FROM active_storage_attachments)`.
 6. The database gives out ids again that were used after the backup. If other systems keep ids of
    documents, raise the id counters first.
-7. Start the app and the worker, then the export.
+7. Run the export once, then start the app, the worker and the regular export.
