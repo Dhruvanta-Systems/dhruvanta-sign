@@ -20,7 +20,49 @@ What a fresh deployment gets, and what to set before it faces the internet.
 | Signature reason | `Signed with DocuSeal.com` inside each PDF signature. | **Opt in** | `SIGNATURE_REASON` (plain text, up to 200 characters) applies to files signed from then on. |
 | `ASCII_DOWNLOAD_NAMES` | `false`: download links carry the file name as it is. | **Opt in** | Set `true` when a gateway in front of the app refuses percent-escapes in a path. Links then use a plain name; the downloaded file keeps its real one. |
 | Help links | The upstream support address, Discord and AI assistant links, and a newsletter step after setup. | **Opt in** | `SUPPORT_EMAIL`, `DISCORD_URL`, `CHATGPT_URL` and `NEWSLETTER_URL` replace them. An empty value hides the link; an empty `NEWSLETTER_URL` also removes the newsletter page, so no address can be sent. |
+| Permanent deletions | Recorded in the database (ids and times only) for 90 days. | **Opt in** | `DELETION_LIST_FILE` keeps a restored backup closed until its deletions are applied again, see [below](#restoring-a-backup). Set `DELETION_RECORD_DAYS` if you keep backups longer than 90 days. |
 | Database password | The sample `docker-compose.yml` uses `postgres` and does not publish the database port. | Change for real use | Use your own password and keep the port private. |
 
 `bin/rails runner 'puts ProductionDefaultsCheck.warnings(ENV)'` prints the weak
 settings of the current environment.
+
+## Restoring a backup
+
+A backup still holds what was deleted after it was made. The app records every permanent
+deletion of a document, a template, a user or an account: the kind, the id, when the row was
+created and when it was deleted. Keep a copy of that list outside the database, and a restored
+backup cannot bring a deleted document back.
+
+Run the commands below in the app's folder (`/app` in the container image).
+
+**Set up**
+
+1. Create the list: `NEW_LIST=true bin/rails 'deletions:export[/data/deletions/list.txt]'`.
+   Write down the day: the list covers deletions from then on.
+2. Repeat `bin/rails 'deletions:export[/data/deletions/list.txt]'` every few minutes, also when
+   nothing was deleted, and copy the file to another machine each time. Raise an alarm when the
+   copy gets old. An old list never stops the app.
+3. Set `DELETION_LIST_FILE=/data/deletions/list.txt` for the app and the worker. They can read the
+   file; they need not write it. From now on they do not start when the list is missing or
+   damaged, or names a deletion that the database does not know.
+
+Deletions made directly in the database are not recorded.
+
+**After a restore**
+
+1. Keep the app and the worker stopped, and stop the export. Start with an empty Redis.
+2. Restore the newest backup of the database. A backup made before the list existed has no list:
+   use only the newest one, never an older one.
+3. Put the newest copy of the list in place, and collect the app's log lines with
+   `record_removed_for_good` from the last minutes before the loss. The list says until when it is
+   complete (`complete-until`); the log lines cover the time after that.
+   **If both are missing, do not open the app before the person responsible for privacy has
+   decided.**
+4. Run `bin/rails 'deletions:apply[/data/deletions/list.txt,/data/last-lines.log]'` (the log file is
+   optional). It deletes again what is on the list, sends nothing, and can be repeated. Expect
+   `unknown=0`. `KEPT` names a parent with something in it that is not on the list: look at it
+   before you go on.
+5. Restore the files, but only those that `active_storage_blobs` still names (`key` is the file name).
+6. The database gives out ids again that were used after the backup. If other systems keep ids of
+   documents, raise the id counters first.
+7. Start the app and the worker, then the export.
