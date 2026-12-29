@@ -65,6 +65,18 @@ RSpec.describe DeletionList::Replay do
     expect(submission.documents.first.download).to eq('other')
   end
 
+  it 'keeps the file of a row that was attached after it was picked' do
+    submission = create_submission
+    submission.documents.attach(io: StringIO.new('signed'), filename: 'signed.txt')
+    blob = submission.documents.first.blob
+    allow(ActiveStorage::Blob).to receive(:unattached).and_return(ActiveStorage::Blob.where(id: blob.id))
+
+    expect(replay.files).to eq(0)
+
+    expect(ActiveStorage::Blob).to exist(blob.id)
+    expect(blob.download).to eq('signed')
+  end
+
   it 'stays closed when a file cannot be removed, and removes it with the next run' do
     submission = create_submission
     submission.documents.attach(io: StringIO.new('signed'), filename: 'signed.txt')
@@ -183,7 +195,7 @@ RSpec.describe DeletionList::Replay do
     first = create_submission
     second = create_submission
     list = DeletionList::List.new(installation: 1, covers_from: '', complete_until: '',
-                                    entries: [entry(first), entry(second)])
+                                  entries: [entry(first), entry(second)])
     broken = true
 
     allow(DeletedRecord).to receive(:add).and_wrap_original do |original, **attributes|
@@ -250,7 +262,7 @@ RSpec.describe DeletionList::Replay do
       with_env('DELETION_LIST_FILE' => path) do
         expect { DeletionList.verify_start! }.to raise_error(DeletionList::Error)
         expect { run_task('deletions:apply', path, dir.join('app.log').to_s) }
-          .to output(/deleted=2 already_gone=0 reused_ids=0 accepted=0 kept=0 .*other_log_lines=0/).to_stdout
+          .to output(/deleted=2 already_gone=0 .*kept=0 .*other_log_lines=0\n.*complete_until=#{now}/).to_stdout
         expect { DeletionList.verify_start! }.not_to raise_error
         expect { run_task('deletions:export') }.to output(/lines=2/).to_stdout
       end

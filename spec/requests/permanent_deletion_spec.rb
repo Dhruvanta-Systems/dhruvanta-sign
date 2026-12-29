@@ -80,8 +80,8 @@ RSpec.describe 'Permanent deletion' do
     end
 
     it 'would be found' do
-      ['Submission.delete_all', 'account.submissions.where(id: [1]).delete_all', 'Template.delete(1)',
-       "User\n  .where(id: ids(1))\n  .delete_all"].each { |code| expect(code).to match(pattern) }
+      expect(['Submission.delete_all', 'account.submissions.where(id: [1]).delete_all', 'Template.delete(1)',
+              "User\n  .where(id: ids(1))\n  .delete_all"]).to all(match(pattern))
 
       ["EmailEvent.where(emailable_type: 'Template', email:).delete_all", 'submissions.each(&:destroy!)'].each do |code|
         expect(code).not_to match(pattern)

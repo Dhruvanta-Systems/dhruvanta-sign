@@ -61,10 +61,12 @@ back from a backup, its record stays, and the next restore deletes it again.
    use only the newest one, never an older one.
 3. Put the newest copy of the list in place, and collect the app's log lines with
    `record_removed_for_good` from the last minutes before the loss. The list says until when it is
-   complete (`complete-until`); the log lines cover the time after that.
+   complete (`complete-until`); the log lines cover the time after that. Write that time down next
+   to the time of the loss: any older list of the same installation can open a restored database,
+   and the app cannot tell. Take the copy from the other machine, not one lying on the restored one.
    **If both are missing, do not open the app before the person responsible for privacy has
    decided.**
-4. Run `bin/rails 'deletions:apply[/data/deletions/list.txt,/data/last-lines.log]'` (the log file is
+4. Always run this, even if the app would start: `bin/rails 'deletions:apply[/data/deletions/list.txt,/data/last-lines.log]'` (the log file is
    optional; plain and JSON log lines both work). It deletes again what is on the list, removes
    files without a document, sends nothing, and can be repeated. The app stays closed until it has
    finished. Read what it prints:
@@ -75,7 +77,15 @@ back from a backup, its record stays, and the next restore deletes it again.
      backup made before the list existed. Look for the right one first. `ACCEPT_LIST=true` is your
      word that this is the right list.
    - `deleted=0` with many `already_gone` can mean that it is the wrong list.
-   - `other_log_lines` counts log lines that only contain the event's name. They are skipped.
+   - `complete_until` must be the time you wrote down.
+   - `other_log_lines` counts lines with the event's name that the command did not use. If it is not
+     0, look at them: a deletion that another log tool wrapped in its own format is only counted,
+     not applied.
+   - If the command can never finish, because an old file storage cannot be reached any more or
+     every copy of the list was lost on the way, the app opens only without `DELETION_LIST_FILE`.
+     The person responsible for privacy decides that.
+     Exports of the list then stay blocked until the unfinished run is cleared by hand:
+     `DELETE FROM deleted_records WHERE record_type = 'replay'`.
 5. Restore only the files that still belong to something. This query names them:
    `SELECT key FROM active_storage_blobs WHERE id IN (SELECT blob_id FROM active_storage_attachments)`.
 6. The database gives out ids again that were used after the backup. If other systems keep ids of

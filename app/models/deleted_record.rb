@@ -24,9 +24,8 @@
 # random number of this installation in record_id, and 'replay' is there while a list is being applied.
 class DeletedRecord < ApplicationRecord
   DEFAULT_DAYS = 90
-  RECORD_TYPES = %w[submission template user account].freeze
 
-  scope :deletions, -> { where(record_type: RECORD_TYPES) }
+  scope :deletions, -> { where(record_type: DeletionList::RECORD_TYPES) }
 
   class << self
     # Takes part in the caller's transaction: no delete without its record, no record without its

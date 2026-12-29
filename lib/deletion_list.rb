@@ -38,6 +38,7 @@ module DeletionList
   List = Data.define(:installation, :covers_from, :complete_until, :entries)
 
   LOG_EVENT = 'record_removed_for_good'
+  RECORD_TYPES = %w[submission template user account].freeze
 
   # How the app's own log line begins (see RecordsDeletion). A request cannot make a line begin so:
   # what a request sends is quoted inside another object.
@@ -45,7 +46,7 @@ module DeletionList
 
   TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z/
   FIRST_LINE = /\Adeletion-list 1\tinstallation\t(\d{1,19})\tcovers-from\t(#{TIME})\z/
-  ENTRY_LINE = /\A(#{DeletedRecord::RECORD_TYPES.join('|')})\t(\d{1,19})\t(#{TIME})\t(#{TIME})\z/
+  ENTRY_LINE = /\A(#{RECORD_TYPES.join('|')})\t(\d{1,19})\t(#{TIME})\t(#{TIME})\z/
   LAST_LINE = /\Aend\t(\d+)\tcomplete-until\t(#{TIME})\t\z/
 
   DAMAGED = 'The deletion list is damaged or cut.'
@@ -94,20 +95,24 @@ module DeletionList
     refuse_unfinished_replay!
 
     old = read(path) if File.exist?(path) || !(create || replace_lost)
-    old ? check_before_export(old) : start_installation(replace_lost:)
 
-    write_recorded(path, old&.covers_from)
+    # In one transaction: a first export that cannot write its file leaves no number behind.
+    ApplicationRecord.transaction(requires_new: true) do
+      old ? check_before_export(old) : start_installation(replace_lost:)
+
+      write_recorded(path, old&.covers_from)
+    end
   end
 
   # After a restore: deletes again what the list, and the log lines if given, say was deleted.
-  # Returns the result of the replay and the number of other log lines that name the event.
+  # Returns the list, the result of the replay and the number of other log lines that name the event.
   def apply(path, log: nil, accept_list: false, **)
     list = read(path)
     logged, skipped = log ? entries_from_log(log) : [[], 0]
 
     accept_list ? DeletedRecord.adopt_installation(list.installation) : refuse_doubtful_list!(list)
 
-    [Replay.new(list.entries + logged, **).call, skipped]
+    [list, Replay.new(list.entries + logged, **).call, skipped]
   end
 
   # The start check. An old list does not stop the start. Rake tasks serve nobody and are let
@@ -159,8 +164,8 @@ module DeletionList
 
     raise Error, 'The deletion list is empty.' if list.entries.empty?
   rescue Error => e
-    raise Error, "#{e.message} Nothing was deleted. Look for the right list. If this is the right one, run again " \
-                 'with ACCEPT_LIST=true.'
+    raise Error, "#{e.message} It is complete until #{list.complete_until}. Nothing was deleted. Look for the " \
+                 'right list. If this is the right one, run again with ACCEPT_LIST=true.'
   end
 
   def refuse_unfinished_replay!

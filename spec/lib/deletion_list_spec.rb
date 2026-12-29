@@ -72,6 +72,13 @@ RSpec.describe DeletionList do
       expect(second.installation).not_to eq(first.installation)
     end
 
+    it 'can be repeated as a first export after the file could not be written' do
+      expect { described_class.export(dir.join('missing/list.txt').to_s, create: true) }.to raise_error(Errno::ENOENT)
+      expect(DeletedRecord.installation).to be_nil
+
+      expect { described_class.export(path, create: true) }.not_to raise_error
+    end
+
     it 'refuses the list of another installation' do
       described_class.export(path, create: true)
       DeletedRecord.adopt_installation(1)
@@ -261,7 +268,8 @@ RSpec.describe DeletionList do
     end
 
     it 'refuses an empty list, and takes it only when told to' do
-      expect { described_class.apply(path) }.to raise_error(described_class::Error, /is empty.*ACCEPT_LIST=true/)
+      expect { described_class.apply(path) }
+        .to raise_error(described_class::Error, /is empty.*complete until \d.*ACCEPT_LIST=true/)
       expect { described_class.apply(path, accept_list: true) }.not_to raise_error
     end
 

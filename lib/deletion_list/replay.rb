@@ -56,18 +56,22 @@ module DeletionList
     end
 
     # All files without a document, also those a backup caught between the delete of the document
-    # and the job that removes the file. The file goes before its row, so that a storage error
-    # leaves the row for the next run.
+    # and the job that removes the file. Returns how many went.
     def remove_loose_files
-      count = 0
+      ActiveStorage::Blob.unattached.find_each.count { |blob| remove_loose_file(blob) }
+    end
 
-      ActiveStorage::Blob.where.missing(:attachments).find_each do |blob|
-        blob.delete
+    # The row goes first: a file that was attached meanwhile raises there and is kept. A storage
+    # error brings the row back for the next run.
+    def remove_loose_file(blob)
+      ActiveStorage::Blob.transaction(requires_new: true) do
         blob.destroy!
-        count += 1
+        blob.delete
       end
 
-      count
+      true
+    rescue ActiveRecord::InvalidForeignKey
+      false
     end
 
     # A parent can come before a child that has to go first, so go round until nothing moves.
