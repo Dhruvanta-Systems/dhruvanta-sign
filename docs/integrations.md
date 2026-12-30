@@ -24,6 +24,7 @@ verification) is the [`openid_connect`](https://github.com/nov/openid_connect) g
 | `OIDC_TOKEN_AUTH_METHOD` | `basic` (`client_secret_basic`, client id and secret URL-encoded before base64) or `post`. Default: basic, or post when the provider does not offer basic. |
 | `OIDC_ID_TOKEN_ALGS` | Accepted signature algorithms, default `ES256 ES384 RS256 PS256`. `none` and HMAC algorithms are never accepted. |
 | `OIDC_ALLOW_SIGNUP` | `false` refuses a person who has no user and no invitation. |
+| `DEFAULT_TIMEZONE` | Time zone of the account made at a person's first sign-in, e.g. `Europe/Berlin`. Default, and for an unknown name: UTC. Existing accounts keep theirs. |
 | `OIDC_SESSION_MAX_AGE_SECONDS` | Longest a sign-in lasts, default 43200 (12 hours). |
 | `OIDC_MAX_ID_TOKEN_AGE_SECONDS` | Oldest an id_token may be on arrival, default 600. |
 | `OIDC_STEP_UP_ACR`, `OIDC_STEP_UP_ACR_ORDER`, `OIDC_STEP_UP_ACTIONS` | Step-up, see below. |

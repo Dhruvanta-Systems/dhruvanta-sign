@@ -58,7 +58,8 @@ module Oidc
       raise Error.new('signup_closed', :forbidden, 'Sign-up is closed.') unless Config.allow_signup?
 
       ActiveRecord::Base.transaction do
-        account = Account.create!(name: claims['name'].presence || email.split('@').first, locale: 'en-US', timezone: 'UTC')
+        account = Account.create!(name: claims['name'].presence || email.split('@').first, locale: 'en-US',
+                                  timezone: Accounts.default_timezone)
 
         User.create!(account:, email:, first_name:, last_name:, password: SecureRandom.hex(32),
                      role: User::ADMIN_ROLE, **identity)

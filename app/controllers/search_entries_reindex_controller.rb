@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class SearchEntriesReindexController < ApplicationController
+  # The index serves every account, so with operator managed infrastructure it is the operator's.
+  before_action -> { head :not_found if Extensions.operator_managed_infra? }
+
   def create
     authorize!(:manage, EncryptedConfig)
 

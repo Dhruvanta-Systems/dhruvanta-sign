@@ -169,6 +169,16 @@ module Accounts
     true
   end
 
+  # The time zone of an account made at a first sign-in (DEFAULT_TIMEZONE), UTC when it is empty or unknown.
+  def default_timezone
+    timezone = ENV['DEFAULT_TIMEZONE'].to_s.strip
+
+    return 'UTC' if timezone.empty?
+    return timezone if ActiveSupport::TimeZone::MAPPING.key?(timezone)
+
+    normalize_timezone(timezone)
+  end
+
   def normalize_timezone(timezone)
     tzinfo = TZInfo::Timezone.get(ActiveSupport::TimeZone::MAPPING[timezone] || timezone)
 

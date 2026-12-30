@@ -9,7 +9,7 @@
       <%= fields_for current_account do |ff| %>
         <div class="form-control">
           <%= ff.label :name, t('company_name'), class: 'label' %>
-          <%= ff.text_field :name, required: true, class: 'base-input', dir: 'auto' %>
+          <%= ff.text_field :name, required: true, maxlength: AccountsController::NAME_MAX_LENGTH, class: 'base-input', dir: 'auto' %>
         </div>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="form-control">
@@ -48,7 +48,7 @@
           <%= t('preferences') %>
         </h2>
         <% account_config = AccountConfig.find_or_initialize_by(account: current_account, key: AccountConfig::FORCE_MFA) %>
-        <% if can?(:manage, account_config) %>
+        <% if !Extensions.external_auth? && can?(:manage, account_config) %>
           <%= form_for account_config, url: account_configs_path, method: :post do |f| %>
             <%= f.hidden_field :key %>
             <div class="flex items-center justify-between gap-4 py-2.5">
@@ -282,7 +282,7 @@
           <% end %>
         <% end %>
         <%= render 'extra_preferences' %>
-        <% if !Docuseal.multitenant? && SearchEntry.table_exists? && (!Docuseal.fulltext_search? || params[:reindex] == 'true') && can?(:manage, EncryptedConfig) %>
+        <% if !Docuseal.multitenant? && !Extensions.operator_managed_infra? && SearchEntry.table_exists? && (!Docuseal.fulltext_search? || params[:reindex] == 'true') && can?(:manage, EncryptedConfig) %>
           <div class="flex items-center justify-between gap-4 py-2.5">
             <span>
               <%= t('efficient_search_with_search_index') %>

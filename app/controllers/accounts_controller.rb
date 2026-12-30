@@ -12,6 +12,10 @@ class AccountsController < ApplicationController
     'nl-NL' => 'Nederlands'
   }.freeze
 
+  NAME_MAX_LENGTH = 100
+
+  # The deletion is offered only in multitenant mode, so it is answered only there.
+  before_action -> { head :not_found unless Docuseal.multitenant? }, only: :destroy
   before_action :load_account
   require_step_up :account_deletion, only: :destroy
   authorize_resource :account
@@ -19,6 +23,11 @@ class AccountsController < ApplicationController
   def show; end
 
   def update
+    add_account_errors(account_params)
+
+    # Nothing is assigned: the page itself needs a language and a time zone that work.
+    return render :show, status: :unprocessable_content if current_account.errors.any?
+
     current_account.update!(account_params)
 
     # The application URL serves every account: with operator-managed infrastructure it is
@@ -76,6 +85,27 @@ class AccountsController < ApplicationController
 
   def account_params
     params.require(:account).permit(:name, :timezone, :locale)
+  end
+
+  # These checks are for this form only. A model validation would also stop every other save
+  # of an older account whose values do not pass.
+  def add_account_errors(attrs)
+    errors = current_account.errors
+
+    if attrs.key?(:name) && attrs[:name] != current_account.name
+      name = attrs[:name].to_s.strip
+
+      errors.add(:name, :blank) if name.blank?
+      errors.add(:name, :too_long, count: NAME_MAX_LENGTH) if name.length > NAME_MAX_LENGTH
+    end
+
+    errors.add(:locale, :inclusion) if attrs.key?(:locale) && !LOCALE_OPTIONS.key?(attrs[:locale])
+    errors.add(:timezone, :inclusion) if attrs.key?(:timezone) && !offered_timezone?(attrs[:timezone])
+  end
+
+  # The form lists the known zones and, when it is another one, the account's own.
+  def offered_timezone?(timezone)
+    timezone == current_account.timezone || ActiveSupport::TimeZone.all.any? { |zone| zone.name == timezone }
   end
 
   def app_url_params
