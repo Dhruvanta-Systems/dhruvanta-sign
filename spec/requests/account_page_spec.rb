@@ -7,12 +7,17 @@ RSpec.describe 'Account page' do
   let(:account) { create(:account, name: 'Example', timezone: 'Berlin', locale: 'en-GB') }
   let(:user) { create(:user, account:, role: 'admin') }
 
-  before { sign_in(user) }
+  before do
+    allow(Docuseal).to receive(:refresh_default_url_options!) # keep the process-wide URL untouched
+    sign_in(user)
+  end
 
   def update_account(attrs)
     unchanged = { name: 'Example', timezone: 'Berlin', locale: 'en-GB' }
 
-    patch settings_account_path, params: { account: unchanged.merge(attrs) }
+    # The application URL is part of the form of a plain installation.
+    patch settings_account_path, params: { account: unchanged.merge(attrs),
+                                           encrypted_config: { value: 'https://sign.example.com' } }
   end
 
   def shown_errors
@@ -79,6 +84,7 @@ RSpec.describe 'Account page' do
       expect(account.reload.archived_at).to be_nil
       expect(user.reload).to have_attributes(archived_at: nil, locked_at: nil, email:)
 
+      sign_in(user)
       get settings_account_path
       expect(response).to have_http_status(:ok)
     end
@@ -88,7 +94,10 @@ RSpec.describe 'Account page' do
                   -> { post '/settings/account', params: { _method: 'delete' } },
                   -> { post '/settings/account', headers: { 'X-HTTP-Method-Override' => 'DELETE' } }]
 
-      requests.each { |request| expect(&request).to raise_error(ActionController::RoutingError) }
+      requests.each do |request|
+        sign_in(user)
+        expect(&request).to raise_error(ActionController::RoutingError)
+      end
 
       expect_account_to_work
     end
@@ -111,6 +120,8 @@ RSpec.describe 'Account page' do
       delete '/settings/account'
 
       expect(response).to have_http_status(:not_found)
+
+      Rails.application.reload_routes!
       expect_account_to_work
     ensure
       multitenant = false
