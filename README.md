@@ -57,7 +57,7 @@ HOST=sign.example.com docker compose up
 | `FORCE_SSL` | Redirect to HTTPS and send HSTS. The bundled Compose file sets this to the public hostname. Leave it off if your own proxy already terminates TLS. |
 | `DATABASE_URL` | Connect to PostgreSQL or MySQL instead of SQLite. |
 | `SOURCE_CODE_URL` | Set the destination of the “Source code” link. Use it to offer users the source of your modified version as required by the AGPL. |
-| `SIGN_DISABLE_ACCOUNT_INFRA_SETTINGS` | Hide per-account SMTP, storage, SMS and signing-certificate settings, and the application URL field on the Account page, when you manage them centrally. SAML SSO settings are hidden too (also when `AUTH_MODE=external`). |
+| `SIGN_DISABLE_ACCOUNT_INFRA_SETTINGS` | Hide per-account SMTP, storage, SMS and signing-certificate settings, and the application URL field and the search index button on the Account page, when you manage them centrally. SAML SSO settings are hidden too (also when `AUTH_MODE=external`). |
 | `HIDE_SETTINGS` | Comma-separated settings to hide: `account` (the Account menu link), `plans` (the Plans menu link), `test_mode` (the Test mode toggles; entering test mode is refused, leaving it still works). |
 | `MOBILE_APP_ANDROID_URL`, `MOBILE_APP_IOS_URL` | Set the store listing the “Install app” banner links to on Android and iOS phones. An empty value hides the banner on that platform. Unset keeps the default listing. |
 

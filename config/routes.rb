@@ -251,7 +251,7 @@ Rails.application.routes.draw do
     unless Docuseal.multitenant?
       # Hosted mode: storage, SMS and SMTP are the operator's (ports), not the account's.
       resources :storage, only: %i[index create], controller: 'storage_settings' unless Extensions.operator_managed_infra?
-      resources :search_entries_reindex, only: %i[create]
+      resources :search_entries_reindex, only: %i[create] unless Extensions.operator_managed_infra?
       resources :sms, only: %i[index create], controller: 'sms_settings' unless Extensions.operator_managed_infra?
       resources :mcp, only: %i[index new create destroy], controller: 'mcp_settings'
     end
@@ -277,7 +277,7 @@ Rails.application.routes.draw do
         post :refresh, on: :member
       end
     end
-    resource :account, only: %i[show update destroy]
+    resource :account, only: Docuseal.multitenant? ? %i[show update destroy] : %i[show update]
     resources :subscriptions, only: %i[index]
     resources :profile, only: %i[index] do
       collection do

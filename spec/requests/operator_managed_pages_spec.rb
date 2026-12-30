@@ -124,6 +124,17 @@ RSpec.describe 'Signed-in pages with operator managed infrastructure', :oidc do
     expect(response).to redirect_to('/settings/subscriptions')
   end
 
+  it 'offers neither the second factor of local sign-in nor the search index of all accounts' do
+    get '/settings/account', params: { reindex: 'true' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(%(value="#{AccountConfig::WITH_SIGNATURE_ID}"))
+    expect(response.body).not_to include(%(value="#{AccountConfig::FORCE_MFA}"))
+    expect(response.body).not_to include('search_entries_reindex')
+
+    expect { post '/settings/search_entries_reindex' }.to raise_error(ActionController::RoutingError)
+  end
+
   it 'adds a recipient from the e-mail tab and opens the next page' do
     expect do
       post "/templates/#{template.id}/submissions", params: { emails: 'invited@example.com', send_email: '1' }

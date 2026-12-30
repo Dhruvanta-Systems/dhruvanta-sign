@@ -1027,14 +1027,8 @@ module Submissions
     def fetch_sign_reason(submitter)
       reason_name = submitter.email || submitter.name || submitter.phone
 
-      config =
-        if Docuseal.multitenant?
-          AccountConfig.where(account: submitter.account, key: AccountConfig::ESIGNING_PREFERENCE_KEY)
-                       .first_or_initialize(value: 'single')
-        else
-          AccountConfig.where(key: AccountConfig::ESIGNING_PREFERENCE_KEY)
-                       .first_or_initialize(value: 'single')
-        end
+      config = AccountConfig.where(account: submitter.account, key: AccountConfig::ESIGNING_PREFERENCE_KEY)
+                            .first_or_initialize(value: 'single')
 
       return sign_reason(reason_name) if config.value == 'multiple'
 
