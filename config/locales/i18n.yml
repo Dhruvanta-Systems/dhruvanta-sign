@@ -213,6 +213,7 @@ en: &en
   form_has_been_deleted_by_html: 'Form has been deleted by <span class="font-semibold">%{name}</span>.'
   or: or
   download_documents: Download documents
+  download_your_copy_now_no_email_is_sent: "Download your copy now. No copy is sent by email, and this page offers the download for 30 minutes only."
   downloading: Downloading
   download: Download
   page: Page
@@ -1393,6 +1394,7 @@ es: &es
   resubmit: Reenviar
   or: o
   download_documents: Descargar documentos
+  download_your_copy_now_no_email_is_sent: "Descargue su copia ahora. No se envía ninguna copia por correo electrónico y esta página ofrece la descarga solo durante 30 minutos."
   downloading: Descargando
   download: Descargar
   page: Página
@@ -2583,6 +2585,7 @@ it: &it
   resubmit: Reinvia
   or: o
   download_documents: Scarica documenti
+  download_your_copy_now_no_email_is_sent: "Scarichi ora la sua copia. Non viene inviata alcuna copia via email e questa pagina offre il download solo per 30 minuti."
   downloading: Scaricamento
   download: Scarica
   page: Pagina
@@ -3759,6 +3762,7 @@ fr: &fr
   resubmit: Soumettre à nouveau
   or: ou
   download_documents: Télécharger les documents
+  download_your_copy_now_no_email_is_sent: "Téléchargez votre copie maintenant. Aucune copie n’est envoyée par e-mail et cette page ne propose le téléchargement que pendant 30 minutes."
   downloading: Téléchargement
   download: Télécharger
   page: Page
@@ -4945,6 +4949,7 @@ pt: &pt
   resubmit: Reenviar
   or: ou
   download_documents: Baixar documentos
+  download_your_copy_now_no_email_is_sent: "Baixe sua cópia agora. Nenhuma cópia é enviada por e-mail e esta página oferece o download por apenas 30 minutos."
   downloading: Baixando
   download: Baixar
   page: Página
@@ -6133,6 +6138,7 @@ de: &de
   form_has_been_deleted_by_html: 'Das Formular wurde von <span class="font-semibold">%{name}</span> gelöscht.'
   or: oder
   download_documents: Dokumente herunterladen
+  download_your_copy_now_no_email_is_sent: "Laden Sie Ihre Kopie jetzt herunter. Es wird keine Kopie per E-Mail gesendet, und diese Seite bietet den Download nur 30 Minuten lang an."
   downloading: Wird heruntergeladen
   download: Download
   page: Seite
@@ -7200,6 +7206,7 @@ pl:
   resubmit: Prześlij ponownie
   or: lub
   download_documents: Pobierz dokumenty
+  download_your_copy_now_no_email_is_sent: "Pobierz swoją kopię teraz. Kopia nie jest wysyłana e-mailem, a na tej stronie można ją pobrać tylko przez 30 minut."
   downloading: Pobieranie
   completed_successfully: Zakończono pomyślnie
   password: Hasło
@@ -7357,6 +7364,7 @@ uk:
   resubmit: Подати знову
   or: або
   download_documents: Завантажити документи
+  download_your_copy_now_no_email_is_sent: "Завантажте свою копію зараз. Копія не надсилається електронною поштою, а на цій сторінці її можна завантажити лише протягом 30 хвилин."
   downloading: Завантаження
   completed_successfully: Успішно завершено
   password: Пароль
@@ -7514,6 +7522,7 @@ cs:
   resubmit: Odeslat znovu
   or: nebo
   download_documents: Stáhnout dokumenty
+  download_your_copy_now_no_email_is_sent: "Stáhněte si svou kopii nyní. Kopie se neposílá e-mailem a na této stránce ji lze stáhnout jen po dobu 30 minut."
   downloading: Stahování
   completed_successfully: Úspěšně dokončeno
   password: Heslo
@@ -7657,6 +7666,7 @@ he:
   resubmit: שלח מחדש
   or: או
   download_documents: הורד מסמכים
+  download_your_copy_now_no_email_is_sent: "הורידו את העותק שלכם עכשיו. לא נשלח עותק באימייל, ובדף זה ניתן להוריד אותו במשך 30 דקות בלבד."
   downloading: מוריד
   completed_successfully: הושלם בהצלחה
   password: סיסמה
@@ -7909,6 +7919,7 @@ nl: &nl
   form_has_been_deleted_by_html: Formulier is verwijderd door <span class="font-semibold">%{name}</span>.
   or: of
   download_documents: Documenten downloaden
+  download_your_copy_now_no_email_is_sent: "Download uw kopie nu. Er wordt geen kopie per e-mail verzonden en op deze pagina kunt u deze slechts 30 minuten downloaden."
   downloading: Downloaden
   download: Downloaden
   page: Pagina
@@ -8959,6 +8970,7 @@ ar:
   form_has_been_deleted_by_html: 'تم حذف الاستمارة بواسطة <span class="font-semibold">%{name}</span>.'
   or: أو
   download_documents: تحميل الوثائق
+  download_your_copy_now_no_email_is_sent: "نزّل نسختك الآن. لا تُرسل أي نسخة عبر البريد الإلكتروني، ولا يتاح التنزيل في هذه الصفحة إلا لمدة 30 دقيقة."
   downloading: جارٍ التحميل
   completed_successfully: تم الانتهاء بنجاح
   password: كلمة المرور
@@ -9088,6 +9100,7 @@ ko:
   form_has_been_deleted_by_html: '<span class="font-semibold">%{name}</span>에 의해 양식이 삭제되었습니다.'
   or: 또는
   download_documents: 문서 다운로드
+  download_your_copy_now_no_email_is_sent: "지금 사본을 다운로드하세요. 이메일로 사본을 보내지 않으며, 이 페이지에서는 30분 동안만 다운로드할 수 있습니다."
   downloading: 다운로드 중
   completed_successfully: 성공적으로 완료됨
   password: 비밀번호
@@ -9217,6 +9230,7 @@ ja:
   form_has_been_deleted_by_html: '<span class="font-semibold">%{name}</span> によりフォームが削除されました。'
   or: または
   download_documents: ドキュメントをダウンロード
+  download_your_copy_now_no_email_is_sent: "今すぐ控えをダウンロードしてください。メールでは送信されません。このページからダウンロードできるのは30分間だけです。"
   downloading: ダウンロード中
   completed_successfully: 正常に完了しました
   password: パスワード

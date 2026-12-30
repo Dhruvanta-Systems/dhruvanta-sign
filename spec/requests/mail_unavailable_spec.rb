@@ -57,6 +57,40 @@ RSpec.describe 'Mail cannot be sent' do
     expect(Nokogiri::HTML(response.body).at_css('.stat-value').text).to eq('0')
   end
 
+  describe 'the page after signing' do
+    let(:notice) { I18n.t('download_your_copy_now_no_email_is_sent') }
+
+    def completed_page
+      get "/s/#{submitter.slug}/completed"
+
+      expect(response).to have_http_status(:ok)
+
+      Nokogiri::HTML(response.body).text
+    end
+
+    before { submitter.update!(completed_at: 5.minutes.ago) }
+
+    it 'asks the signer to download the copy now' do
+      expect(completed_page).to include(notice)
+    end
+
+    it 'does not ask when a copy can be sent' do
+      with_env('SMTP_ADDRESS' => 'smtp.example.test') { expect(completed_page).not_to include(notice) }
+    end
+
+    it 'asks a signer without an email address even when mail is configured' do
+      submitter.update!(email: nil)
+
+      with_env('SMTP_ADDRESS' => 'smtp.example.test') { expect(completed_page).to include(notice) }
+    end
+
+    it 'does not ask once the download is no longer offered' do
+      submitter.update!(completed_at: 31.minutes.ago)
+
+      expect(completed_page).not_to include(notice)
+    end
+  end
+
   it 'marks recipients as sent and says nothing new when mail is configured' do
     sign_in(user)
 

@@ -74,6 +74,13 @@
           {{ t('download') }}
         </span>
       </button>
+      <p
+        v-if="(!isWebView || isNativeApp) && withDownloadButton && !canSendEmail && !isDemo"
+        dir="auto"
+        class="text-center text-base completed-form-download-notice"
+      >
+        {{ t('download_your_copy_now_no_email_is_sent') }}
+      </p>
       <a
         v-if="isDemo"
         target="_blank"

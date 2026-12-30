@@ -137,6 +137,7 @@ RSpec.describe 'Signing Form' do
 
       expect(page).to have_button('Download')
       expect(page).to have_content('Document has been signed!')
+      expect(page).to have_content('Download your copy now. No copy is sent by email')
 
       submitter = template.submissions.last.submitters.last
 
