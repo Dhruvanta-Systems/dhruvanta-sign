@@ -19,6 +19,8 @@
 #  index_accounts_on_uuid        (uuid) UNIQUE
 #
 class Account < ApplicationRecord
+  include RecordsDeletion
+
   attribute :uuid, :string, default: -> { SecureRandom.uuid }
 
   has_many :subscriptions, dependent: :destroy

@@ -48,6 +48,8 @@
 #  fk_rails_...  (account_id => accounts.id)
 #
 class User < ApplicationRecord
+  include RecordsDeletion
+
   ROLES = [
     ADMIN_ROLE = 'admin',
     EDITOR_ROLE = 'editor',

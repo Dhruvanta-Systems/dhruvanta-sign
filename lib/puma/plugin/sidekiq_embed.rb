@@ -52,6 +52,7 @@ Puma::Plugin.create do
 
   def start_sidekiq!
     Thread.new do
+      wait_for_app!
       wait_for_redis!
 
       configs = Sidekiq.configure_embed do |config|
@@ -72,6 +73,12 @@ Puma::Plugin.create do
 
       @sidekiq.run
     end
+  end
+
+  # No job may run before the app has finished its start checks. If one of them stops the start,
+  # the process ends and this thread with it.
+  def wait_for_app!
+    sleep 0.1 until defined?(Rails.application) && Rails.application&.initialized?
   end
 
   def wait_for_redis!

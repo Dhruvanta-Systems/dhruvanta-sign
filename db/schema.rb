@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "pg_catalog.plpgsql"
@@ -189,6 +189,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
     t.datetime "updated_at", null: false
     t.string "username", null: false
     t.index ["username"], name: "index_console1984_users_on_username"
+  end
+
+  create_table "deleted_records", force: :cascade do |t|
+    t.datetime "deleted_at", null: false
+    t.datetime "record_created_at", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
+    t.index ["deleted_at"], name: "index_deleted_records_on_deleted_at"
+    t.index ["record_type", "record_id", "record_created_at"], name: "index_deleted_records_on_record", unique: true
   end
 
   create_table "document_generation_events", force: :cascade do |t|
