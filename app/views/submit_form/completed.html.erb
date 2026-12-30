@@ -41,6 +41,9 @@
             <span><%= t('downloading') %></span>
           </span>
         </download-button>
+        <% if !current_user && (Accounts.mail_undeliverable?(@submitter.account) || @submitter.email.blank?) %>
+          <p dir="auto" class="mt-3 text-center text-base"><%= t('download_your_copy_now_no_email_is_sent') %></p>
+        <% end %>
       <% end %>
     </div>
     <% undefined_submitters = Templates.filter_undefined_submitters(@submitter.submission.template_submitters) %>
